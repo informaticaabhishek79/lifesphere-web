@@ -37,6 +37,8 @@ export interface Preferences {
   aiStoreHistory: boolean;
   /** null until the person says what they use LifeSphere for. */
   homeMode: HomeMode | null;
+  /** Discover (clubs, and later friendship/event discovery). Off by default — a deliberate opt-in, unlike disabledFeatures above which is opt-out. */
+  socialEnabled: boolean;
 }
 
 export type HomeMode = 'standard' | 'caregiver' | 'cared_for';
