@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, FolderOpen, Globe, Hammer, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PiggyBank, Receipt, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
+import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PiggyBank, Receipt, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { Feature } from '@/lib/types';
@@ -23,7 +23,7 @@ interface NavItem {
 
 function useNav() {
   const { t } = useI18n();
-  const { featureOn, isStaff } = useSession();
+  const { featureOn, isStaff, me } = useSession();
   const sections: { title?: string; items: NavItem[] }[] = [
     { items: [{ href: '/home', label: t('nav.home'), icon: Home }] },
     {
@@ -59,6 +59,13 @@ function useNav() {
         { href: '/community', label: t('nav.community'), icon: MessagesSquare, feature: 'community' },
         { href: '/civic', label: t('nav.civic'), icon: Landmark, feature: 'community' },
       ],
+    },
+    // Discover is a deliberate opt-in (Settings → Social), not part of the disabledFeatures
+    // opt-out list above: it's the entry point to clubs and later friendship/event discovery,
+    // kept structurally separate from FamilyCare's care-circle data and permissions.
+    {
+      title: t('nav.sectionDiscover'),
+      items: me.preferences.socialEnabled ? [{ href: '/discover', label: t('nav.discover'), icon: Compass }] : [],
     },
     {
       title: t('nav.sectionHelp'),
