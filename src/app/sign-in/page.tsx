@@ -197,31 +197,29 @@ function SignInInner() {
   return (
     <div className="grid min-h-dvh grid-cols-1 bg-gradient-to-br from-[#eaf4ef] via-[#fbf3e6] to-[#fbeadb] lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden text-[#133b32] lg:flex lg:flex-col lg:gap-9 lg:px-14 lg:pt-12 lg:pb-16">
-        {/* A golden-hour trail: a small, mixed-age group walking together — the idea that life keeps opening up, at any age. */}
+      <aside className="relative hidden overflow-hidden text-white lg:flex lg:flex-col lg:gap-9 lg:px-14 lg:pt-12 lg:pb-16">
+        {/* A golden-hour hike: friends on a ridge at sunset — the idea that life keeps opening up, at any age. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/sign-in-hero-day.svg" alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover object-center" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white/55 via-white/0 to-white/10" />
+        <img src="/images/sign-in-hero-photo.jpg" alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_65%]" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1206]/80 via-[#1a1206]/15 to-[#1a1206]/35" />
         <div className="relative">
           <span className="inline-flex items-center gap-2.5">
             <svg viewBox="0 0 40 40" className="size-10" aria-hidden>
-              <circle cx="20" cy="20" r="18" fill="var(--brand)" fillOpacity=".14" />
-              <circle cx="20" cy="20" r="8.5" fill="var(--brand)" />
+              <circle cx="20" cy="20" r="18" fill="white" fillOpacity=".16" />
+              <circle cx="20" cy="20" r="8.5" fill="white" />
               <circle cx="20" cy="20" r="3.4" fill="var(--accent)" />
             </svg>
             <span className="font-display text-2xl font-semibold">LifeSphere</span>
           </span>
         </div>
         <div className="relative max-w-lg">
-          <h1 className="font-display text-[2.5rem] leading-[1.1] font-semibold [text-shadow:0_1px_14px_rgb(255_255_255/0.55)]">
-            {t('app.tagline')}
-          </h1>
-          <p className="mt-4 max-w-md text-[1.05rem] text-[#1d4335]/90 [text-shadow:0_1px_10px_rgb(255_255_255/0.5)]">{t('auth.pitchFamily')}</p>
+          <h1 className="font-display text-[2.5rem] leading-[1.1] font-semibold [text-shadow:0_2px_18px_rgb(0_0_0/0.45)]">{t('app.tagline')}</h1>
+          <p className="mt-4 max-w-md text-[1.05rem] text-white/90 [text-shadow:0_1px_12px_rgb(0_0_0/0.45)]">{t('auth.pitchFamily')}</p>
         </div>
         <div className="relative mt-auto">
           <HeroPills t={t} />
         </div>
-        <div className="relative text-xs text-[#1d4335]/70">© {new Date().getFullYear()} LifeSphere</div>
+        <div className="relative text-xs text-white/75">© {new Date().getFullYear()} LifeSphere</div>
       </aside>
 
       {/* Form */}
@@ -243,7 +241,8 @@ function SignInInner() {
         {/* Phones and tablets: a strip of the same golden-hour trail scene above the form. */}
         <div aria-hidden className="relative mt-5 h-32 overflow-hidden rounded-2xl sm:h-40 lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/sign-in-hero-day.svg" alt="" className="absolute inset-0 size-full object-cover object-[50%_68%]" />
+          <img src="/images/sign-in-hero-photo.jpg" alt="" className="absolute inset-0 size-full object-cover object-[50%_60%]" />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1206]/55 via-transparent to-transparent" />
         </div>
         <div className="-mx-5 min-w-0 overflow-x-auto px-5 pt-4 sm:-mx-10 sm:px-10 lg:hidden">
           <HeroPills t={t} scroll />
