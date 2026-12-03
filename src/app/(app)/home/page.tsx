@@ -26,14 +26,14 @@ import { PriorityBadge, StatusBadge } from '@/components/status';
 import { useToast } from '@/components/dialog';
 import { CaregiverHome, ChooseHomeBanner, ParentHome } from '@/components/care-home';
 
-const QUICK: Record<string, { href: string; icon: React.ComponentType<{ className?: string }>; tone?: 'danger' }> = {
-  add_task: { href: '/tasks?new=1', icon: Plus },
-  add_reminder: { href: '/reminders?new=1', icon: AlarmClock },
-  add_grocery: { href: '/lists', icon: ShoppingCart },
-  check_in: { href: '/check-ins', icon: HeartPulse },
-  get_help: { href: '/help', icon: LifeBuoy, tone: 'danger' },
-  find_service: { href: '/services', icon: Search },
-  new_case: { href: '/consumer?new=1', icon: Receipt },
+const QUICK: Record<string, { href: string; icon: React.ComponentType<{ className?: string }>; tint: string; ink: string }> = {
+  add_task: { href: '/tasks?new=1', icon: Plus, tint: '#e3f7ec', ink: '#15803d' },
+  add_reminder: { href: '/reminders?new=1', icon: AlarmClock, tint: '#e6f1fb', ink: '#1d64b5' },
+  add_grocery: { href: '/lists', icon: ShoppingCart, tint: '#fdf0e1', ink: '#b9572f' },
+  check_in: { href: '/check-ins', icon: HeartPulse, tint: '#e3f7ec', ink: '#15803d' },
+  get_help: { href: '/help', icon: LifeBuoy, tint: '#fbe7e6', ink: '#c0392b' },
+  find_service: { href: '/services', icon: Search, tint: '#efe8fb', ink: '#7c4fc9' },
+  new_case: { href: '/consumer?new=1', icon: Receipt, tint: '#e6f1fb', ink: '#1d64b5' },
 };
 
 export default function HomePage() {
@@ -68,12 +68,23 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
 
   return (
     <div>
-      <header className="mb-7 rise">
-        <p className="text-sm font-semibold text-accent">{fmt.date(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-        <h1 className="font-display mt-1 text-[2.1rem] leading-tight font-semibold sm:text-[2.6rem]">{t(greetingKey, { name: me.profile.displayName })}</h1>
-        {d?.todayTasks && (
-          <p className="mt-1.5 text-muted">{t('dashboard.todaySummary', { tasks: d.todayTasks.length, overdue: d.overdueTaskCount ?? 0 })}</p>
-        )}
+      <header className="rise relative mb-7 overflow-hidden rounded-3xl">
+        <img
+          src="/images/home-hero-photo.jpg"
+          alt=""
+          aria-hidden
+          className="absolute inset-0 size-full object-cover object-[72%_38%]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-surface from-35% via-surface/85 via-60% to-transparent" />
+        <div className="relative px-6 py-7 sm:px-9 sm:py-9">
+          <p className="text-sm font-semibold text-accent">{fmt.date(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="font-display mt-1 text-[2.1rem] leading-tight font-semibold sm:text-[2.6rem]">
+            {t(greetingKey, { name: me.profile.displayName })} <span aria-hidden>👋</span>
+          </h1>
+          {d?.todayTasks && (
+            <p className="mt-1.5 text-muted">{t('dashboard.todaySummary', { tasks: d.todayTasks.length, overdue: d.overdueTaskCount ?? 0 })}</p>
+          )}
+        </div>
       </header>
 
       {chooser && <ChooseHomeBanner />}
@@ -97,9 +108,9 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
                         type="button"
                         onClick={() => checkIn.mutate()}
                         disabled={checkIn.isPending}
-                        className="card flex items-center gap-3 px-4 py-3.5 text-start font-semibold text-ok hover:border-ok/40 disabled:opacity-60"
+                        className="card flex items-center gap-3 px-4 py-3.5 text-start font-semibold text-ink hover:border-line-strong disabled:opacity-60"
                       >
-                        <span className="flex size-9 items-center justify-center rounded-xl bg-ok-soft">
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: cfg.tint, color: cfg.ink }}>
                           <Check className="size-5" />
                         </span>
                         <span className="text-sm leading-tight">{t(`dashboard.quick.${a.key}`)}</span>
@@ -107,12 +118,8 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
                     );
                   }
                   return (
-                    <Link
-                      key={a.key}
-                      href={cfg.href}
-                      className={cx('card flex items-center gap-3 px-4 py-3.5 font-semibold hover:border-line-strong', cfg.tone === 'danger' ? 'text-danger' : 'text-ink')}
-                    >
-                      <span className={cx('flex size-9 items-center justify-center rounded-xl', cfg.tone === 'danger' ? 'bg-danger-soft' : 'bg-brand-soft text-brand')}>
+                    <Link key={a.key} href={cfg.href} className="card flex items-center gap-3 px-4 py-3.5 font-semibold text-ink hover:border-line-strong">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: cfg.tint, color: cfg.ink }}>
                         <Icon className="size-5" />
                       </span>
                       <span className="text-sm leading-tight">{t(`dashboard.quick.${a.key}`)}</span>
