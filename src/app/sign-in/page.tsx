@@ -339,7 +339,8 @@ function SignInInner() {
               <Button
                 type="submit"
                 size="lg"
-                className="w-full justify-center gap-2 border-none bg-gradient-to-r from-[#0e8f74] to-[#1fbf96] shadow-[0_8px_20px_-6px_rgb(14_143_116/0.55)] hover:from-[#0c7d65] hover:to-[#1aa884]"
+                className="w-full justify-center gap-2 border-none bg-gradient-to-r from-[#0e8f74] to-[#1fbf96] shadow-[0_8px_20px_-6px_rgb(14_143_116/0.55)] hover:from-[#0c7d65] hover:to-[#1aa884] disabled:shadow-none"
+                style={{ opacity: !destination.trim() || !signupValid ? 0.85 : 1 }}
                 loading={busy}
                 disabled={!destination.trim() || !signupValid}
               >
