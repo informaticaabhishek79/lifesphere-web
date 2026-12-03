@@ -45,18 +45,20 @@ function BrightTabs<T extends string>({ value, onChange, options }: { value: T; 
 }
 
 function HeroPills({ t, scroll }: { t: ReturnType<typeof useI18n>['t']; scroll?: boolean }) {
-  const pills: { label: string; icon: typeof Users }[] = [
-    { label: t('auth.heroPillMeetPeople'), icon: Users },
-    { label: t('auth.heroPillTravelTogether'), icon: MapPinned },
-    { label: t('auth.heroPillJoinEvents'), icon: Calendar },
-    { label: t('auth.heroPillFindCompanions'), icon: HeartHandshake },
-    { label: t('auth.heroPillPursuePassions'), icon: Sparkles },
+  const pills: { label: string; icon: typeof Users; badge: string }[] = [
+    { label: t('auth.heroPillMeetPeople'), icon: Users, badge: '#0e8f74' },
+    { label: t('auth.heroPillTravelTogether'), icon: MapPinned, badge: '#1b7fb3' },
+    { label: t('auth.heroPillJoinEvents'), icon: Calendar, badge: '#b9572f' },
+    { label: t('auth.heroPillFindCompanions'), icon: HeartHandshake, badge: '#c24a73' },
+    { label: t('auth.heroPillPursuePassions'), icon: Sparkles, badge: '#8a63c2' },
   ];
   return (
     <ul className={scroll ? 'flex w-max flex-nowrap gap-2.5' : 'flex flex-wrap gap-2.5'}>
-      {pills.map(({ label, icon: Icon }) => (
-        <li key={label} className="flex items-center gap-2 rounded-2xl bg-white/90 px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap text-[#133b32] shadow-[0_1px_2px_rgb(0_0_0/0.08)]">
-          <Icon className="size-4 shrink-0 text-[#b9572f]" aria-hidden />
+      {pills.map(({ label, icon: Icon, badge }) => (
+        <li key={label} className="flex items-center gap-2 rounded-2xl bg-white/90 py-2 pe-3.5 ps-2 text-sm font-semibold whitespace-nowrap text-[#133b32] shadow-[0_1px_2px_rgb(0_0_0/0.08)]">
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: badge }}>
+            <Icon className="size-3.5 text-white" aria-hidden />
+          </span>
           {label}
         </li>
       ))}
@@ -247,8 +249,11 @@ function SignInInner() {
           </span>
         </div>
         <div className="relative max-w-lg">
-          <h1 className="font-display text-[2.5rem] leading-[1.1] font-semibold [text-shadow:0_2px_18px_rgb(0_0_0/0.45)]">{t('app.tagline')}</h1>
-          <p className="mt-4 max-w-md text-[1.05rem] text-white/90 [text-shadow:0_1px_12px_rgb(0_0_0/0.45)]">{t('auth.pitchFamily')}</p>
+          <h1 className="font-display text-[2.5rem] leading-[1.1] font-semibold [text-shadow:0_2px_18px_rgb(0_0_0/0.45)]">
+            {t('auth.heroHeadline')}{' '}
+            <span className="font-serif italic text-[#f3c34e]">{t('auth.heroHeadlineAccent')}</span>
+          </h1>
+          <p className="mt-4 max-w-md text-[1.05rem] text-white/90 [text-shadow:0_1px_12px_rgb(0_0_0/0.45)]">{t('auth.heroSubtitle')}</p>
         </div>
         <div className="relative mt-auto">
           <HeroPills t={t} />
@@ -340,7 +345,7 @@ function SignInInner() {
                 </div>
               )}
 
-              <div className="rounded-2xl border border-[#d8ece3] bg-[#f3faf6] p-4 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset]">
+              <div className="py-1">
                 <Checkbox label={t('auth.newAccountToggle')} hint={!isNew ? t('auth.newAccountBody') : undefined} checked={isNew} onChange={setIsNew} />
                 {isNew && (
                   <div className="mt-4 space-y-4 border-t border-line pt-4">
@@ -384,11 +389,18 @@ function SignInInner() {
                     {t('auth.google.or')}
                     <span className="h-px flex-1 bg-line" />
                   </div>
-                  <Button type="button" variant="secondary" size="lg" className="w-full" disabled={busy || !googleReady} onClick={continueWithGoogle}>
-                    <GoogleMark />
-                    {t('auth.google.button')}
-                  </Button>
-                  {isNew && !googleReady && <p className="text-sm text-muted">{t('auth.google.needBoxes')}</p>}
+                  <div className="flex items-center justify-center gap-4">
+                    <SocialIconButton label={t('auth.google.button')} disabled={busy || !googleReady} onClick={continueWithGoogle}>
+                      <GoogleMark />
+                    </SocialIconButton>
+                    <SocialIconButton label="Apple" disabled>
+                      <AppleMark />
+                    </SocialIconButton>
+                    <SocialIconButton label="Facebook" disabled>
+                      <FacebookMark />
+                    </SocialIconButton>
+                  </div>
+                  {isNew && !googleReady && <p className="text-center text-sm text-muted">{t('auth.google.needBoxes')}</p>}
                 </>
               )}
               <p className="flex items-start gap-2 text-sm text-muted">
@@ -499,6 +511,44 @@ function GoogleMark() {
       <path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z" />
       <path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z" />
     </svg>
+  );
+}
+
+function AppleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" fill="currentColor" aria-hidden>
+      <path d="M16.365 1.43c0 1.14-.47 2.11-1.21 2.86-.81.82-2.14 1.46-3.24 1.37-.13-1.1.47-2.24 1.2-2.96.81-.81 2.22-1.43 3.25-1.27zM20.6 17.24c-.56 1.3-.83 1.88-1.55 3.03-1.01 1.62-2.43 3.64-4.19 3.65-1.56.02-1.96-1.02-4.08-1-2.11.01-2.56 1.02-4.12 1-1.76-.02-3.1-1.84-4.11-3.46-2.82-4.51-3.12-9.8-1.38-12.62 1.24-2 3.2-3.18 5.04-3.18 1.87 0 3.05 1.03 4.6 1.03 1.5 0 2.42-1.03 4.6-1.03 1.64 0 3.38.9 4.62 2.44-4.06 2.23-3.4 8.04.57 10.14z" />
+    </svg>
+  );
+}
+
+function FacebookMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-5" aria-hidden>
+      <circle cx="12" cy="12" r="12" fill="#1877F2" />
+      <path
+        fill="#fff"
+        d="M15.5 12.3h-2.1V19h-2.8v-6.7H9.2v-2.4h1.4V8.8c0-1.9 1-2.9 2.9-2.9h1.9v2.4h-1.2c-.6 0-.7.3-.7.8v1.2h1.9l-.1 2.4z"
+      />
+    </svg>
+  );
+}
+
+/** Apple and Facebook sign-in aren't wired up on the backend yet (only Google's
+ *  `/auth/google` flow exists), so these stay visually present but disabled rather
+ *  than pretending to work — matches the reference layout without a dead-end click. */
+function SocialIconButton({ label, disabled, onClick, children }: { label: string; disabled?: boolean; onClick?: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      title={disabled ? `${label} — coming soon` : label}
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+      className="flex size-12 items-center justify-center rounded-full border border-line-strong bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition-opacity hover:bg-bg-2 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-surface"
+    >
+      {children}
+    </button>
   );
 }
 
