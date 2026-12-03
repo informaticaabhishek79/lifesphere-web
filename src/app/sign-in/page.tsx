@@ -198,10 +198,15 @@ function SignInInner() {
     <div className="grid min-h-dvh grid-cols-1 bg-gradient-to-br from-[#eaf4ef] via-[#fbf3e6] to-[#fbeadb] lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
       <aside className="relative hidden overflow-hidden text-white lg:flex lg:flex-col lg:gap-9 lg:px-14 lg:pt-12 lg:pb-16">
-        {/* A golden-hour hike: friends on a ridge at sunset — the idea that life keeps opening up, at any age. */}
+        {/* Friends, arms raised, against a vivid sunset — the idea that life keeps opening up, at any age. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/sign-in-hero-photo.jpg" alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_65%]" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1206]/80 via-[#1a1206]/15 to-[#1a1206]/35" />
+        <img
+          src="/images/sign-in-hero-photo.jpg"
+          alt=""
+          aria-hidden
+          className="pointer-events-none absolute inset-0 size-full object-cover object-[50%_40%] [filter:saturate(1.2)_contrast(1.05)]"
+        />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/25" />
         <div className="relative">
           <span className="inline-flex items-center gap-2.5">
             <svg viewBox="0 0 40 40" className="size-10" aria-hidden>
@@ -238,11 +243,15 @@ function SignInInner() {
             </select>
           </label>
         </div>
-        {/* Phones and tablets: a strip of the same golden-hour trail scene above the form. */}
+        {/* Phones and tablets: a strip of the same vivid sunset scene above the form. */}
         <div aria-hidden className="relative mt-5 h-32 overflow-hidden rounded-2xl sm:h-40 lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/sign-in-hero-photo.jpg" alt="" className="absolute inset-0 size-full object-cover object-[50%_60%]" />
-          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1a1206]/55 via-transparent to-transparent" />
+          <img
+            src="/images/sign-in-hero-photo.jpg"
+            alt=""
+            className="absolute inset-0 size-full object-cover object-[50%_35%] [filter:saturate(1.2)_contrast(1.05)]"
+          />
+          <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent" />
         </div>
         <div className="-mx-5 min-w-0 overflow-x-auto px-5 pt-4 sm:-mx-10 sm:px-10 lg:hidden">
           <HeroPills t={t} scroll />
@@ -327,7 +336,13 @@ function SignInInner() {
               </div>
 
               <ErrorNotice error={error} />
-              <Button type="submit" size="lg" className="w-full justify-center gap-2" loading={busy} disabled={!destination.trim() || !signupValid}>
+              <Button
+                type="submit"
+                size="lg"
+                className="w-full justify-center gap-2 border-none bg-gradient-to-r from-[#0e8f74] to-[#1fbf96] shadow-[0_8px_20px_-6px_rgb(14_143_116/0.55)] hover:from-[#0c7d65] hover:to-[#1aa884]"
+                loading={busy}
+                disabled={!destination.trim() || !signupValid}
+              >
                 {busy ? t('auth.sending') : t('auth.sendCode')}
                 {!busy && <ArrowRight className="size-4" aria-hidden />}
               </Button>
