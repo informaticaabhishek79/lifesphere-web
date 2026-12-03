@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, KeyRound, LogOut, Monitor, Smartphone } from 'lucid
 import { api } from '@/lib/api';
 import { useAction, usePaged } from '@/lib/hooks';
 import { applyAppearance, useSession } from '@/lib/session';
-import type { ActivityItem, Feature, Locality, Me, MfaStatus, OtpChallenge, Preferences, SessionInfo, SocialProfile, Theme } from '@/lib/types';
+import type { ActivityItem, CompanionIntent, CompanionProfile, Feature, Locality, Me, MfaStatus, OtpChallenge, Preferences, SessionInfo, SocialProfile, Theme } from '@/lib/types';
 import { LANGUAGE_OPTIONS, useI18n, type Locale } from '@/i18n';
 import { useCountryOptions } from '@/lib/countries';
 import { Badge, Button, ButtonLink, Card, CardBody, CardHeader, ErrorNotice, List, ListItem, LoadingBlock, LoadMore, Notice, PageHeader, Tabs } from '@/components/ui';
@@ -357,6 +357,13 @@ function FeaturesTab() {
       </Card>
       {me.preferences.socialEnabled && <SocialProfileSettingsCard />}
       <Card>
+        <CardHeader title={t('settings.companions')} description={t('settings.companionsHint')} />
+        <CardBody className="space-y-2">
+          <Switch label={t('settings.companionEnabled')} checked={me.preferences.companionEnabled} onChange={(v) => save.mutate({ companionEnabled: v })} />
+        </CardBody>
+      </Card>
+      {me.preferences.companionEnabled && <CompanionProfileSettingsCard />}
+      <Card>
         <CardHeader title={t('settings.ai')} />
         <CardBody className="space-y-3">
           <Switch label={t('settings.aiEnabled')} checked={me.preferences.aiEnabled} onChange={(v) => save.mutate({ aiEnabled: v })} />
@@ -390,6 +397,53 @@ function SocialProfileSettingsCard() {
           ]}
         />
         <Switch label={t('social.hideFromCareCircleLabel')} hint={t('social.hideFromCareCircleHint')} checked={p.hideFromCareCircle} onChange={(v) => save.mutate({ hideFromCareCircle: v })} />
+      </CardBody>
+    </Card>
+  );
+}
+
+function CompanionProfileSettingsCard() {
+  const { t } = useI18n();
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['companions', 'me'], queryFn: () => api.get<CompanionProfile>('/v1/companions/me') });
+  const [interests, setInterests] = useState('');
+  useEffect(() => setInterests(q.data?.interests.join(', ') ?? ''), [q.data]);
+  const save = useAction((patch: Partial<Pick<CompanionProfile, 'intent' | 'bio' | 'interests' | 'hideFromCareCircle'>>) => api.patch<CompanionProfile>('/v1/companions/me', patch), {
+    onSuccess: (p) => qc.setQueryData(['companions', 'me'], p),
+    success: t('common.saved'),
+  });
+  if (q.isLoading || !q.data) return null;
+  const p = q.data;
+  return (
+    <Card>
+      <CardHeader title={t('nav.companions')} description={t('companions.profileHint')} />
+      <CardBody className="space-y-3">
+        <Select
+          label={t('companions.intent')}
+          value={p.intent}
+          onChange={(ev) => save.mutate({ intent: ev.target.value as CompanionIntent })}
+          options={[
+            { value: 'friendship', label: t('companions.intentFriendship') },
+            { value: 'activity', label: t('companions.intentActivity') },
+          ]}
+        />
+        <Textarea label={t('companions.bio')} optional value={p.bio ?? ''} onChange={(ev) => save.mutate({ bio: ev.target.value || null })} rows={2} maxLength={280} />
+        <Input
+          label={t('companions.interests')}
+          hint={t('companions.interestsHint')}
+          value={interests}
+          onChange={(ev) => setInterests(ev.target.value)}
+          onBlur={() =>
+            save.mutate({
+              interests: interests
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean)
+                .slice(0, 10),
+            })
+          }
+        />
+        <Switch label={t('companions.hideFromCareCircleLabel')} hint={t('companions.hideFromCareCircleHint')} checked={p.hideFromCareCircle} onChange={(v) => save.mutate({ hideFromCareCircle: v })} />
       </CardBody>
     </Card>
   );

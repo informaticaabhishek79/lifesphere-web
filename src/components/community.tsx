@@ -155,7 +155,7 @@ export function PostFields({ value, onChange, allowAnnouncement }: { value: Post
   );
 }
 
-export function ReportDialog({ open, onClose, targetType, targetId }: { open: boolean; onClose: () => void; targetType: string; targetId: string }) {
+export function ReportDialog({ open, onClose, targetType, targetId, endpoint = '/v1/community/reports' }: { open: boolean; onClose: () => void; targetType: string; targetId: string; endpoint?: string }) {
   const { t, e } = useI18n();
   const [reason, setReason] = useState<string>('spam');
   const [details, setDetails] = useState('');
@@ -172,7 +172,7 @@ export function ReportDialog({ open, onClose, targetType, targetId }: { open: bo
       submitLabel={done ? t('common.done') : t('community.sendReport')}
       onSubmit={async () => {
         if (done) return;
-        const r = await api.post<{ message: string }>('/v1/community/reports', { targetType, targetId, reason, details: details.trim() || undefined });
+        const r = await api.post<{ message: string }>(endpoint, { targetType, targetId, reason, details: details.trim() || undefined });
         setDone(r.message);
         return false;
       }}
@@ -189,7 +189,7 @@ export function ReportDialog({ open, onClose, targetType, targetId }: { open: bo
   );
 }
 
-export function ReportButton({ targetType, targetId, label }: { targetType: string; targetId: string; label?: string }) {
+export function ReportButton({ targetType, targetId, label, endpoint }: { targetType: string; targetId: string; label?: string; endpoint?: string }) {
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
   return (
@@ -197,7 +197,7 @@ export function ReportButton({ targetType, targetId, label }: { targetType: stri
       <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1 text-sm font-semibold text-muted hover:text-danger">
         <Flag className="size-4" /> {label ?? t('community.report')}
       </button>
-      <ReportDialog open={open} onClose={() => setOpen(false)} targetType={targetType} targetId={targetId} />
+      <ReportDialog open={open} onClose={() => setOpen(false)} targetType={targetType} targetId={targetId} endpoint={endpoint} />
     </>
   );
 }
