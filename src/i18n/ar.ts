@@ -149,6 +149,7 @@ export const ar: DeepPartial<Messages> = {
   },
   shell: {
     getHelp: 'طلب المساعدة',
+    searchPlaceholder: 'البحث في LifeSphere (المهام، الأشخاص، المساعدة...)',
     unread: '{count} غير مقروءة',
     seniorModeOn: 'وضع كبار السن مفعّل',
     signedInAs: 'مسجّل الدخول باسم {name}',

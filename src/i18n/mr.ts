@@ -149,6 +149,7 @@ export const mr: DeepPartial<Messages> = {
   },
   shell: {
     getHelp: 'मदत मिळवा',
+    searchPlaceholder: 'लाइफस्फियरमध्ये शोधा (कामे, लोक, मदत...)',
     unread: '{count} न वाचलेल्या',
     seniorModeOn: 'ज्येष्ठ मोड सुरू आहे',
     signedInAs: '{name} म्हणून साइन इन',

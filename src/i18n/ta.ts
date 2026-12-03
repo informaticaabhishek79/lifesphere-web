@@ -149,6 +149,7 @@ export const ta: DeepPartial<Messages> = {
   },
   shell: {
     getHelp: 'உதவி பெறு',
+    searchPlaceholder: 'லைஸ்ஸ்பியரில் தேடும் (பணிகள், நபர்கள், உதவி...)',
     unread: '{count} படிக்காதவை',
     seniorModeOn: 'மூத்தோர் முறை இயக்கத்தில்',
     signedInAs: '{name} ஆக உள்நுழைந்துள்ளீர்கள்',

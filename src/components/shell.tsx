@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useState } from 'react';
-import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, Handshake, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PiggyBank, Receipt, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, Handshake, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PiggyBank, Receipt, Search, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { Feature } from '@/lib/types';
@@ -114,14 +114,14 @@ function isActive(pathname: string, href: string) {
   return href === '/home' ? pathname === '/home' : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavList({ onNavigate }: { onNavigate?: () => void }) {
+function NavList({ onNavigate, dark }: { onNavigate?: () => void; dark?: boolean }) {
   const sections = useNav();
   const pathname = usePathname();
   return (
     <nav aria-label="Main" className="space-y-5">
       {sections.map((s, i) => (
         <div key={i}>
-          {s.title && <div className="mb-1.5 px-3 text-[0.7rem] font-bold uppercase tracking-[0.14em] text-muted">{s.title}</div>}
+          {s.title && <div className={cx('mb-1.5 px-3 text-[0.7rem] font-bold uppercase tracking-[0.14em]', dark ? 'text-white/45' : 'text-muted')}>{s.title}</div>}
           <ul className="space-y-0.5">
             {s.items.map((item) => {
               const active = isActive(pathname, item.href);
@@ -134,8 +134,11 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
                     aria-current={active ? 'page' : undefined}
                     className={cx(
                       'flex items-center gap-3 rounded-xl px-3 py-2 text-[0.93rem] font-medium transition-colors',
-                      active ? 'bg-brand text-brand-ink' : 'text-ink-2 hover:bg-bg-2 hover:text-ink',
-                      item.href === '/help' && !active && 'text-danger',
+                      dark
+                        ? active
+                          ? 'bg-white text-brand shadow-sm'
+                          : cx('text-white/80 hover:bg-white/10 hover:text-white', item.href === '/help' && '!text-[#ffb4a8]')
+                        : cx(active ? 'bg-brand text-brand-ink' : 'text-ink-2 hover:bg-bg-2 hover:text-ink', item.href === '/help' && !active && 'text-danger'),
                     )}
                   >
                     <Icon className="size-[1.15rem] shrink-0" />
@@ -230,6 +233,108 @@ function UserMenu() {
   );
 }
 
+/** Decorative leaf shapes anchored to the bottom of the sidebar. Purely cosmetic (aria-hidden,
+ *  pointer-events-none) — never covers nav items because the sidebar's own content scrolls in
+ *  front of it and this sits behind, clipped to the aside's rounded corner. */
+function SidebarLeaves() {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 280 220"
+      preserveAspectRatio="xMinYMax slice"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full opacity-90"
+    >
+      <path d="M-20 220c10-60 50-100 110-104 14-1 18 14 6 20-46 22-70 50-78 84Z" fill="#1fbf96" fillOpacity="0.22" />
+      <path d="M-10 220c6-86 56-132 128-130 16 0 18 16 4 21-64 23-98 58-110 109Z" fill="#8fe3c9" fillOpacity="0.16" />
+      <path d="M40 220c22-44 58-66 96-64 12 1 13 13 3 18-34 17-56 26-78 46Z" fill="#f3c34e" fillOpacity="0.14" />
+    </svg>
+  );
+}
+
+/** A lightweight, fully client-side search over the app's own nav items — no backend search
+ *  endpoint exists, so this filters the same section/label data NavList already renders rather
+ *  than being a decorative box that silently does nothing when someone types into it. */
+function NavSearch() {
+  const { t } = useI18n();
+  const sections = useNav();
+  const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+
+  const flatItems = useMemo(() => sections.flatMap((s) => s.items), [sections]);
+  const results = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return flatItems.filter((i) => i.label.toLowerCase().includes(q)).slice(0, 8);
+  }, [flatItems, query]);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        inputRef.current?.focus();
+      }
+      if (e.key === 'Escape') setOpen(false);
+    }
+    function onClick(e: MouseEvent) {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onClick);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onClick);
+    };
+  }, []);
+
+  function go(href: string) {
+    router.push(href);
+    setQuery('');
+    setOpen(false);
+    inputRef.current?.blur();
+  }
+
+  return (
+    <div ref={boxRef} className="relative hidden w-full max-w-sm sm:block">
+      <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
+      <input
+        ref={inputRef}
+        type="search"
+        value={query}
+        onChange={(e) => {
+          setQuery(e.target.value);
+          setOpen(true);
+        }}
+        onFocus={() => setOpen(true)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && results[0]) go(results[0].href);
+        }}
+        placeholder={t('shell.searchPlaceholder')}
+        aria-label={t('shell.searchPlaceholder')}
+        className="h-10 w-full rounded-xl border border-line bg-surface ps-9 pe-14 text-sm placeholder:text-muted focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15"
+      />
+      <kbd className="pointer-events-none absolute top-1/2 end-2.5 -translate-y-1/2 rounded-md border border-line bg-bg-2 px-1.5 py-0.5 text-[0.7rem] font-semibold text-muted">Ctrl K</kbd>
+      {open && results.length > 0 && (
+        <ul className="absolute inset-x-0 top-[calc(100%+0.4rem)] z-40 overflow-hidden rounded-xl border border-line bg-surface py-1.5 shadow-lg">
+          {results.map((r) => {
+            const Icon = r.icon;
+            return (
+              <li key={r.href}>
+                <button type="button" onClick={() => go(r.href)} className="flex w-full items-center gap-3 px-3.5 py-2 text-start text-sm font-medium text-ink hover:bg-bg-2">
+                  <Icon className="size-4 shrink-0 text-muted" aria-hidden />
+                  {r.label}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { t } = useI18n();
   const { me, fmt, featureOn } = useSession();
@@ -279,18 +384,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* Sidebar */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-e border-line bg-surface-2 lg:flex">
-        <div className="px-5 pt-5 pb-4">
+      <aside className="sticky top-0 relative hidden h-dvh flex-col overflow-hidden bg-gradient-to-b from-[#0d5c58] to-[#133b32] lg:flex">
+        <div className="relative z-10 px-5 pt-5 pb-4">
           <Link href="/home" aria-label="LifeSphere home">
-            <Logo />
+            <Logo tone="light" />
           </Link>
         </div>
-        <div className="flex-1 overflow-y-auto px-3 pb-4 scrollbar-thin">
-          <NavList />
+        <div className="relative z-10 flex-1 overflow-y-auto px-3 pb-4 scrollbar-thin">
+          <NavList dark />
         </div>
-        <div className="border-t border-line p-3">
+        <div className="relative z-10 p-3">
           <UserMenu />
         </div>
+        <SidebarLeaves />
       </aside>
 
       <div className="flex min-w-0 flex-col">
@@ -303,7 +409,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Link href="/home" className="hidden sm:block lg:hidden" aria-label="LifeSphere home">
               <Logo withWord={false} />
             </Link>
-            <div className="flex-1" />
+            <div className="flex flex-1 justify-center px-2 sm:justify-start">
+              <NavSearch />
+            </div>
             <LanguageSwitch />
             {featureOn('assistant') && (
               <Link href="/voice?listen=1" className="rounded-lg p-2 text-ink-2 hover:bg-bg-2" aria-label={t('nav.voice')} title={t('nav.voice')}>
