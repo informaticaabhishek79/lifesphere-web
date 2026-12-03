@@ -149,6 +149,7 @@ export const fr: DeepPartial<Messages> = {
   },
   shell: {
     getHelp: 'Demander de l’aide',
+    searchPlaceholder: 'Rechercher dans LifeSphere (tâches, personnes, aide...)',
     unread: '{count} non lu(s)',
     seniorModeOn: 'Le mode senior est activé',
     signedInAs: 'Connecté en tant que {name}',

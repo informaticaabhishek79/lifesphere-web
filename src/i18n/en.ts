@@ -144,6 +144,7 @@ export const en = {
   },
   shell: {
     getHelp: 'Get help',
+    searchPlaceholder: 'Search LifeSphere (tasks, people, help...)',
     unread: '{count} unread',
     seniorModeOn: 'Senior mode is on',
     signedInAs: 'Signed in as {name}',

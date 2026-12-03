@@ -149,6 +149,7 @@ export const bn: DeepPartial<Messages> = {
   },
   shell: {
     getHelp: 'সাহায্য নিন',
+    searchPlaceholder: 'লাইফস্৒ারে খুঁজুন (কাজ, মানুষ, সাহায্য...)',
     unread: '{count}টি অপঠিত',
     seniorModeOn: 'প্রবীণ মোড চালু আছে',
     signedInAs: '{name} হিসেবে সাইন ইন করা',

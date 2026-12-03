@@ -149,6 +149,7 @@ export const te: DeepPartial<Messages> = {
   },
   shell: {
     getHelp: 'సహాయం పొందండి',
+    searchPlaceholder: 'లైఫ్‌స్‌ఫియర్‌లో వెతకండి (పనులు, వ్యక్తులు, సహాయం...)',
     unread: '{count} చదవనివి',
     seniorModeOn: 'వృద్ధుల మోడ్ ఆన్‌లో ఉంది',
     signedInAs: '{name}గా సైన్ ఇన్ అయ్యారు',
