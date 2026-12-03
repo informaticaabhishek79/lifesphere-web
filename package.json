@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev -p 3008",
     "build": "next build",
+    "build:prod": "RAYON_NUM_THREADS=2 next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "api:types": "openapi-typescript openapi.json -o src/lib/api-schema.d.ts",
