@@ -26,6 +26,82 @@ import { PriorityBadge, StatusBadge } from '@/components/status';
 import { useToast } from '@/components/dialog';
 import { CaregiverHome, ChooseHomeBanner, ParentHome } from '@/components/care-home';
 
+/** Small flat-style illustrations for the dashboard's empty/prompt states — hand-drawn inline
+ *  SVG (not a fetched asset), matching the reference mockup's illustrated look without needing
+ *  external image files or an icon-pack dependency. */
+function ClipboardIllustration() {
+  return (
+    <svg viewBox="0 0 64 64" className="size-14 shrink-0" aria-hidden>
+      <rect x="14" y="8" width="36" height="50" rx="7" fill="#ffffff" />
+      <rect x="14" y="8" width="36" height="50" rx="7" fill="#1fbf96" fillOpacity="0.12" />
+      <rect x="24" y="4" width="16" height="10" rx="4" fill="#0e8f74" />
+      <path d="M22 26h20M22 34h20M22 42h13" stroke="#0e8f74" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="46" cy="42" r="9" fill="#1fbf96" />
+      <path d="M42 42l3 3 6-6" stroke="#fff" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M10 50c2-6 6-9 9-9" stroke="#8fe3c9" strokeWidth="3" fill="none" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function FamilyIllustration() {
+  return (
+    <svg viewBox="0 0 64 64" className="size-14 shrink-0" aria-hidden>
+      <circle cx="20" cy="26" r="10" fill="#f3c34e" />
+      <path d="M8 54c0-9 5-16 12-16s12 7 12 16" fill="#f3c34e" />
+      <circle cx="44" cy="22" r="11" fill="#b9572f" />
+      <path d="M30 54c0-10 6-18 14-18s14 8 14 18" fill="#b9572f" />
+      <circle cx="33" cy="34" r="8" fill="#1fbf96" />
+      <path d="M22 56c0-7 5-13 11-13s11 6 11 13" fill="#1fbf96" />
+    </svg>
+  );
+}
+
+/** A small branch of flat flower-blossom shapes for the hero corner — six petal ellipses
+ *  arranged radially around a center dot, repeated at a couple of sizes, rather than one
+ *  abstract blob shape (which didn't read as a flower at any size). */
+function Blossom({ cx, cy, scale = 1, hue = '#f4a6c9', center = '#f3c34e' }: { cx: number; cy: number; scale?: number; hue?: string; center?: string }) {
+  const petals = [0, 60, 120, 180, 240, 300];
+  return (
+    <g transform={`translate(${cx} ${cy}) scale(${scale})`}>
+      {petals.map((deg) => (
+        <ellipse key={deg} cx={0} cy={-6.5} rx={4.6} ry={7} fill={hue} transform={`rotate(${deg})`} />
+      ))}
+      <circle r={3.2} fill={center} />
+    </g>
+  );
+}
+
+function HeroBlossoms() {
+  return (
+    <svg aria-hidden viewBox="0 0 160 160" className="pointer-events-none absolute end-2 top-2 size-28">
+      <path d="M150 10c-14 4-24 16-26 34" stroke="#6b8f63" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <path d="M140 18c-10 2-18 10-21 22" stroke="#6b8f63" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <ellipse cx="128" cy="30" rx="7" ry="3.5" fill="#8fbf7f" transform="rotate(-30 128 30)" />
+      <ellipse cx="112" cy="46" rx="6" ry="3" fill="#8fbf7f" transform="rotate(-20 112 46)" />
+      <Blossom cx={134} cy={20} scale={1.15} hue="#f4a6c9" center="#f3c34e" />
+      <Blossom cx={115} cy={38} scale={0.9} hue="#f6c6d8" center="#f3c34e" />
+      <Blossom cx={100} cy={55} scale={0.7} hue="#f4a6c9" center="#fbe0ea" />
+    </svg>
+  );
+}
+
+function CalendarIllustration() {
+  return (
+    <svg viewBox="0 0 64 64" className="size-14 shrink-0" aria-hidden>
+      <rect x="8" y="12" width="48" height="42" rx="7" fill="#ffffff" />
+      <rect x="8" y="12" width="48" height="42" rx="7" fill="#7c4fc9" fillOpacity="0.12" />
+      <rect x="8" y="12" width="48" height="13" rx="7" fill="#7c4fc9" />
+      <rect x="18" y="6" width="5" height="12" rx="2.5" fill="#5a3a96" />
+      <rect x="41" y="6" width="5" height="12" rx="2.5" fill="#5a3a96" />
+      <circle cx="22" cy="38" r="3.4" fill="#7c4fc9" />
+      <circle cx="32" cy="38" r="3.4" fill="#c9b3ed" />
+      <circle cx="42" cy="38" r="3.4" fill="#c9b3ed" />
+      <circle cx="22" cy="47" r="3.4" fill="#c9b3ed" />
+      <circle cx="32" cy="47" r="3.4" fill="#7c4fc9" />
+    </svg>
+  );
+}
+
 const QUICK: Record<string, { href: string; icon: React.ComponentType<{ className?: string }>; tint: string; ink: string }> = {
   add_task: { href: '/tasks?new=1', icon: Plus, tint: '#e3f7ec', ink: '#15803d' },
   add_reminder: { href: '/reminders?new=1', icon: AlarmClock, tint: '#e6f1fb', ink: '#1d64b5' },
@@ -67,22 +143,23 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
   const senior = me.profile.seniorMode;
 
   return (
-    <div>
+    <div className="relative -m-4 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#fdf2f8] via-[#fbf6ee] to-[#eef6f2] p-4 sm:-m-6 sm:p-6 lg:-m-10 lg:p-10">
+      <svg aria-hidden viewBox="0 0 220 220" className="pointer-events-none absolute end-0 bottom-0 size-56 opacity-70">
+        <path d="M220 220c-70 4-120-40-124-96-1-11 11-14 16-5 18 38 46 60 84 66Z" fill="#8fe3c9" fillOpacity="0.35" />
+        <path d="M220 220c-50-2-86-34-90-74-1-8 8-11 12-4 14 28 34 46 62 52Z" fill="#f3c34e" fillOpacity="0.3" />
+      </svg>
+
       <header className="rise relative mb-7 overflow-hidden rounded-3xl">
-        <img
-          src="/images/home-hero-photo.jpg"
-          alt=""
-          aria-hidden
-          className="absolute inset-0 size-full object-cover object-[72%_38%]"
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-surface from-35% via-surface/85 via-60% to-transparent" />
+        <img src="/images/home-hero-photo.jpg" alt="" aria-hidden className="absolute inset-0 size-full object-cover object-[65%_38%]" />
+        <div className="absolute inset-0 bg-gradient-to-r from-black/55 via-black/10 to-transparent" />
+        <HeroBlossoms />
         <div className="relative px-6 py-7 sm:px-9 sm:py-9">
-          <p className="text-sm font-semibold text-accent">{fmt.date(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-          <h1 className="font-display mt-1 text-[2.1rem] leading-tight font-semibold sm:text-[2.6rem]">
+          <p className="text-sm font-semibold text-[#ffd79a]">{fmt.date(new Date(), { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="font-display mt-1 text-[2.1rem] leading-tight font-semibold text-white sm:text-[2.6rem]">
             {t(greetingKey, { name: me.profile.displayName })} <span aria-hidden>👋</span>
           </h1>
           {d?.todayTasks && (
-            <p className="mt-1.5 text-muted">{t('dashboard.todaySummary', { tasks: d.todayTasks.length, overdue: d.overdueTaskCount ?? 0 })}</p>
+            <p className="mt-1.5 text-white/85">{t('dashboard.todaySummary', { tasks: d.todayTasks.length, overdue: d.overdueTaskCount ?? 0 })}</p>
           )}
         </div>
       </header>
@@ -108,9 +185,10 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
                         type="button"
                         onClick={() => checkIn.mutate()}
                         disabled={checkIn.isPending}
+                        style={{ borderRadius: '22px' }}
                         className="card flex items-center gap-3 px-4 py-3.5 text-start font-semibold text-ink hover:border-line-strong disabled:opacity-60"
                       >
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: cfg.tint, color: cfg.ink }}>
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: cfg.tint, color: cfg.ink }}>
                           <Check className="size-5" />
                         </span>
                         <span className="text-sm leading-tight">{t(`dashboard.quick.${a.key}`)}</span>
@@ -118,8 +196,8 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
                     );
                   }
                   return (
-                    <Link key={a.key} href={cfg.href} className="card flex items-center gap-3 px-4 py-3.5 font-semibold text-ink hover:border-line-strong">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: cfg.tint, color: cfg.ink }}>
+                    <Link key={a.key} href={cfg.href} style={{ borderRadius: '22px' }} className="card flex items-center gap-3 px-4 py-3.5 font-semibold text-ink hover:border-line-strong">
+                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: cfg.tint, color: cfg.ink }}>
                         <Icon className="size-5" />
                       </span>
                       <span className="text-sm leading-tight">{t(`dashboard.quick.${a.key}`)}</span>
@@ -147,7 +225,10 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
                 />
                 <CardBody>
                   {d.todayTasks.length === 0 ? (
-                    <p className="rounded-xl bg-surface-2 px-4 py-6 text-center text-sm text-muted">{t('dashboard.noTasksToday')}</p>
+                    <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#e3f7ec] to-[#f3faf6] px-4 py-4">
+                      <ClipboardIllustration />
+                      <p className="text-sm text-ink-2">{t('dashboard.noTasksToday')}</p>
+                    </div>
                   ) : (
                     <ul className="divide-y divide-line">
                       {d.todayTasks.map((task) => (
@@ -186,8 +267,11 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
                     </Button>
                   ) : (
                     (d.peopleICheckOn?.length ?? 0) === 0 && (
-                      <Link href="/check-ins" className="block rounded-xl bg-surface-2 px-4 py-3 text-sm text-ink-2 hover:text-brand">
-                        {t('dashboard.setUpCheckIns')} <span aria-hidden className="flip-rtl inline-block">→</span>
+                      <Link href="/check-ins" className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#fdf0e1] to-[#fdf6ec] px-4 py-4 hover:brightness-[0.98]">
+                        <FamilyIllustration />
+                        <span className="text-sm text-ink-2">
+                          {t('dashboard.setUpCheckIns')} <span aria-hidden className="flip-rtl inline-block">→</span>
+                        </span>
                       </Link>
                     )
                   )}
@@ -217,7 +301,10 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
                 <CardHeader icon={<AlarmClock className="size-5" />} title={t('dashboard.upcomingReminders')} action={<Link href="/reminders" className="text-sm font-semibold text-brand">{t('common.view')}</Link>} />
                 <CardBody>
                   {d.upcomingReminders.length === 0 ? (
-                    <p className="text-sm text-muted">{t('dashboard.noReminders')}</p>
+                    <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#efe8fb] to-[#f8f5fd] px-4 py-4">
+                      <CalendarIllustration />
+                      <p className="text-sm text-ink-2">{t('dashboard.noReminders')}</p>
+                    </div>
                   ) : (
                     <ul className="divide-y divide-line">
                       {d.upcomingReminders.map((r) => (
