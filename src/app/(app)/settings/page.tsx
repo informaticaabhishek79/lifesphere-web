@@ -350,6 +350,12 @@ function FeaturesTab() {
         </CardBody>
       </Card>
       <Card>
+        <CardHeader title={t('settings.social')} description={t('settings.socialHint')} />
+        <CardBody className="space-y-2">
+          <Switch label={t('settings.socialEnabled')} checked={me.preferences.socialEnabled} onChange={(v) => save.mutate({ socialEnabled: v })} />
+        </CardBody>
+      </Card>
+      <Card>
         <CardHeader title={t('settings.ai')} />
         <CardBody className="space-y-3">
           <Switch label={t('settings.aiEnabled')} checked={me.preferences.aiEnabled} onChange={(v) => save.mutate({ aiEnabled: v })} />
