@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, KeyRound, LogOut, Monitor, Smartphone } from 'lucid
 import { api } from '@/lib/api';
 import { useAction, usePaged } from '@/lib/hooks';
 import { applyAppearance, useSession } from '@/lib/session';
-import type { ActivityItem, Feature, Locality, Me, MfaStatus, OtpChallenge, Preferences, SessionInfo, Theme } from '@/lib/types';
+import type { ActivityItem, Feature, Locality, Me, MfaStatus, OtpChallenge, Preferences, SessionInfo, SocialProfile, Theme } from '@/lib/types';
 import { LANGUAGE_OPTIONS, useI18n, type Locale } from '@/i18n';
 import { useCountryOptions } from '@/lib/countries';
 import { Badge, Button, ButtonLink, Card, CardBody, CardHeader, ErrorNotice, List, ListItem, LoadingBlock, LoadMore, Notice, PageHeader, Tabs } from '@/components/ui';
@@ -355,6 +355,7 @@ function FeaturesTab() {
           <Switch label={t('settings.socialEnabled')} checked={me.preferences.socialEnabled} onChange={(v) => save.mutate({ socialEnabled: v })} />
         </CardBody>
       </Card>
+      {me.preferences.socialEnabled && <SocialProfileSettingsCard />}
       <Card>
         <CardHeader title={t('settings.ai')} />
         <CardBody className="space-y-3">
@@ -363,6 +364,34 @@ function FeaturesTab() {
         </CardBody>
       </Card>
     </div>
+  );
+}
+
+function SocialProfileSettingsCard() {
+  const { t } = useI18n();
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ['social', 'me'], queryFn: () => api.get<SocialProfile>('/v1/social/me') });
+  const save = useAction((patch: Partial<Pick<SocialProfile, 'socialVisibility' | 'hideFromCareCircle'>>) => api.patch<SocialProfile>('/v1/social/me', patch), {
+    onSuccess: (p) => qc.setQueryData(['social', 'me'], p),
+  });
+  if (q.isLoading || !q.data) return null;
+  const p = q.data;
+  return (
+    <Card>
+      <CardHeader title={t('nav.discover')} description={t('social.visibility')} />
+      <CardBody className="space-y-3">
+        <Select
+          label={t('social.visibility')}
+          value={p.socialVisibility}
+          onChange={(ev) => save.mutate({ socialVisibility: ev.target.value as SocialProfile['socialVisibility'] })}
+          options={[
+            { value: 'public', label: t('social.visibilityPublic') },
+            { value: 'followers_only', label: t('social.visibilityFollowersOnly') },
+          ]}
+        />
+        <Switch label={t('social.hideFromCareCircleLabel')} hint={t('social.hideFromCareCircleHint')} checked={p.hideFromCareCircle} onChange={(v) => save.mutate({ hideFromCareCircle: v })} />
+      </CardBody>
+    </Card>
   );
 }
 
