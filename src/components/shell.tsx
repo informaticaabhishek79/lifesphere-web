@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
-import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PiggyBank, Receipt, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
+import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, Handshake, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PiggyBank, Receipt, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { Feature } from '@/lib/types';
@@ -66,6 +66,13 @@ function useNav() {
     {
       title: t('nav.sectionDiscover'),
       items: me.preferences.socialEnabled ? [{ href: '/discover', label: t('nav.discover'), icon: Compass }] : [],
+    },
+    // LifeCompanions (friendship/activity matching) is a separate, deliberate opt-in from
+    // Discover above — a materially higher-risk, stranger-messaging surface, so it gets its own
+    // Settings toggle and its own nav entry rather than living inside Discover's tabs.
+    {
+      title: t('nav.sectionCompanions'),
+      items: me.preferences.companionEnabled ? [{ href: '/companions', label: t('nav.companions'), icon: Handshake }] : [],
     },
     {
       title: t('nav.sectionHelp'),

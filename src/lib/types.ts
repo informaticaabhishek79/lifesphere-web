@@ -39,6 +39,8 @@ export interface Preferences {
   homeMode: HomeMode | null;
   /** Discover (clubs, and later friendship/event discovery). Off by default — a deliberate opt-in, unlike disabledFeatures above which is opt-out. */
   socialEnabled: boolean;
+  /** LifeCompanions (friendship/activity matching). A separate, deliberate opt-in from socialEnabled above — off by default. */
+  companionEnabled: boolean;
 }
 
 export type HomeMode = 'standard' | 'caregiver' | 'cared_for';
@@ -825,6 +827,49 @@ export interface SocialComment {
   status: string;
   createdAt: ISO;
   author: { userId: ID; displayName: string; avatarAttachmentId: ID | null };
+}
+
+// ------------------------------------------------------------------ LifeCompanions (friendship/activity matching, text-only)
+export type CompanionIntent = 'friendship' | 'activity';
+export type CompanionInterestStatus = 'none' | 'pending' | 'matched' | 'declined' | 'withdrawn';
+
+export interface CompanionProfile {
+  userId: ID;
+  intent: CompanionIntent;
+  bio: string | null;
+  interests: string[];
+  hideFromCareCircle: boolean;
+}
+
+export interface CompanionBrowseItem {
+  userId: ID;
+  displayName: string;
+  avatarAttachmentId: ID | null;
+  intent: CompanionIntent;
+  bio: string | null;
+  interests: string[];
+  myInterestStatus: CompanionInterestStatus;
+}
+
+export interface CompanionProfileView extends CompanionBrowseItem {
+  hideFromCareCircle?: boolean;
+}
+
+export interface CompanionMatch {
+  userId: ID;
+  matchedAt: ISO;
+  displayName: string;
+  avatarAttachmentId: ID | null;
+}
+
+export interface CompanionMessage {
+  id: ID;
+  senderId: ID;
+  recipientId: ID;
+  body: string;
+  status: 'published' | 'hidden' | 'removed' | 'deleted';
+  createdAt: ISO;
+  heldForReview?: boolean;
 }
 
 export interface CivicIssue {
