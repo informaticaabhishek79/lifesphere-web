@@ -778,6 +778,55 @@ export interface Comment {
   heldForReview?: boolean;
 }
 
+// ------------------------------------------------------------------ LifeSocial (Phase 2)
+export type SocialVisibility = 'public' | 'followers_only';
+
+export interface SocialProfile {
+  userId: ID;
+  displayName: string;
+  avatarAttachmentId: ID | null;
+  bio: string | null;
+  socialVisibility: SocialVisibility;
+  hideFromCareCircle: boolean;
+  followerCount: number;
+  followingCount: number;
+  youFollow: boolean;
+  isSelf: boolean;
+}
+
+export interface SocialPersonSummary {
+  userId: ID;
+  displayName: string;
+  avatarAttachmentId: ID | null;
+  bio?: string | null;
+  createdAt?: ISO;
+}
+
+export interface SocialPost {
+  id: ID;
+  groupId: null;
+  authorId: ID;
+  kind: 'text';
+  body: string;
+  status: 'published' | 'hidden' | 'removed' | 'deleted';
+  commentCount: number;
+  reactionCount: number;
+  createdAt: ISO;
+  author: { userId: ID; displayName: string; avatarAttachmentId: ID | null };
+  likedByMe: boolean;
+  heldForReview?: boolean;
+}
+
+export interface SocialComment {
+  id: ID;
+  postId: ID;
+  authorId: ID;
+  body: string;
+  status: string;
+  createdAt: ISO;
+  author: { userId: ID; displayName: string; avatarAttachmentId: ID | null };
+}
+
 export interface CivicIssue {
   id: ID;
   reporterId: ID;

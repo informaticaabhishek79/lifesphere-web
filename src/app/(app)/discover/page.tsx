@@ -3,16 +3,17 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { Compass, Lock, Plus, Search, Users } from 'lucide-react';
+import { Compass, Lock, Plus, Search, Send, UserRound, Users } from 'lucide-react';
 import { api } from '@/lib/api';
 import { usePaged } from '@/lib/hooks';
 import { useSession } from '@/lib/session';
-import type { GroupDetail, GroupSummary } from '@/lib/types';
+import type { GroupDetail, GroupSummary, SocialPersonSummary, SocialPost } from '@/lib/types';
 import { useI18n } from '@/i18n';
-import { Badge, Button, Card, CardBody, EmptyState, ErrorNotice, List, ListItem, LoadingBlock, LoadMore, PageHeader } from '@/components/ui';
+import { Avatar, Badge, Button, Card, CardBody, EmptyState, ErrorNotice, List, ListItem, LoadingBlock, LoadMore, PageHeader, Tabs } from '@/components/ui';
 import { Checkbox, Input, Select, Textarea } from '@/components/form';
 import { FormDialog } from '@/components/dialog';
 import { StatusBadge } from '@/components/status';
+import { SocialPostCard } from '@/components/social';
 
 // Clubs reuse Community's existing groups/posts/moderation infrastructure wholesale (same
 // /v1/community/groups API, same group detail page) rather than a parallel schema — Discover is a
@@ -51,7 +52,109 @@ export default function DiscoverPage() {
     );
   }
 
-  return <Clubs />;
+  return <DiscoverTabs />;
+}
+
+type Tab = 'clubs' | 'feed' | 'people';
+
+function DiscoverTabs() {
+  const { t } = useI18n();
+  const [tab, setTab] = useState<Tab>('clubs');
+  return (
+    <div className="max-w-3xl">
+      <PageHeader title={t('nav.discover')} />
+      <Tabs<Tab>
+        value={tab}
+        onChange={setTab}
+        className="mb-4"
+        tabs={[
+          { value: 'clubs', label: t('social.tabClubs') },
+          { value: 'feed', label: t('social.tabFeed') },
+          { value: 'people', label: t('social.tabPeople') },
+        ]}
+      />
+      {tab === 'clubs' && <Clubs />}
+      {tab === 'feed' && <Feed />}
+      {tab === 'people' && <People />}
+    </div>
+  );
+}
+
+function Feed() {
+  const { t } = useI18n();
+  const { me } = useSession();
+  const [body, setBody] = useState('');
+  const list = usePaged<SocialPost>(['social', 'feed'], '/v1/social/feed');
+  const post = async () => {
+    if (!body.trim()) return;
+    await api.post('/v1/social/posts', { body: body.trim() });
+    setBody('');
+    list.refetch();
+  };
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardBody className="space-y-3">
+          <div className="flex items-start gap-3">
+            <Avatar name={me.profile.displayName} size="sm" />
+            <Textarea
+              aria-label={t('social.composerPlaceholder')}
+              placeholder={t('social.composerPlaceholder')}
+              value={body}
+              onChange={(ev) => setBody(ev.target.value)}
+              rows={2}
+              maxLength={5000}
+              fieldClassName="flex-1"
+            />
+          </div>
+          <div className="flex justify-end">
+            <Button icon={<Send className="size-4" />} disabled={!body.trim()} onClick={post}>
+              {t('social.post')}
+            </Button>
+          </div>
+        </CardBody>
+      </Card>
+      {list.isLoading && <LoadingBlock />}
+      <ErrorNotice error={list.error} />
+      {!list.isLoading && list.items.length === 0 && <EmptyState icon={<Users className="size-6" />} title={t('social.emptyFeed')} />}
+      <div className="space-y-3">
+        {list.items.map((p) => (
+          <SocialPostCard key={p.id} post={p} onChanged={() => list.refetch()} />
+        ))}
+      </div>
+      <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
+    </div>
+  );
+}
+
+function People() {
+  const { t } = useI18n();
+  const [search, setSearch] = useState('');
+  const [q, setQ] = useState('');
+  useEffect(() => {
+    const id = setTimeout(() => setQ(search), 300);
+    return () => clearTimeout(id);
+  }, [search]);
+  const list = usePaged<SocialPersonSummary>(['social', 'people', q], '/v1/social/people', { search: q || undefined });
+  return (
+    <div>
+      <div className="relative mb-4">
+        <Search className="pointer-events-none absolute top-3.5 start-3 size-4 text-muted" />
+        <Input aria-label={t('social.searchPeople')} placeholder={t('social.searchPeople')} value={search} onChange={(ev) => setSearch(ev.target.value)} className="ps-9" />
+      </div>
+      {list.isLoading && <LoadingBlock />}
+      <ErrorNotice error={list.error} />
+      {!list.isLoading && list.items.length === 0 && <EmptyState icon={<UserRound className="size-6" />} title={t('social.noPeople')} />}
+      {list.items.length > 0 && (
+        <List>
+          {list.items.map((p) => (
+            <ListItem key={p.userId} href={`/discover/people/${p.userId}`} leading={<Avatar name={p.displayName} />} title={p.displayName} subtitle={p.bio ?? undefined} />
+          ))}
+        </List>
+      )}
+      <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
+    </div>
+  );
 }
 
 function Clubs() {
