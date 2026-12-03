@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Globe, HeartHandshake, Lock, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle2, Globe, HeartHandshake, Mail, MapPinned, Phone, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { api, ApiError } from '@/lib/api';
 import type { LoginResult, OtpChallenge } from '@/lib/types';
 import { useI18n, LANGUAGE_OPTIONS, type Locale } from '@/i18n';
@@ -12,6 +12,28 @@ import { Logo } from '@/components/brand';
 import { Button, ErrorNotice, Notice } from '@/components/ui';
 import { Checkbox, Input, Segmented } from '@/components/form';
 import { PhoneInput, useDetectedCountry } from '@/components/phone';
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function HeroPills({ t, scroll }: { t: ReturnType<typeof useI18n>['t']; scroll?: boolean }) {
+  const pills: { label: string; icon: typeof Users }[] = [
+    { label: t('auth.heroPillMeetPeople'), icon: Users },
+    { label: t('auth.heroPillTravelTogether'), icon: MapPinned },
+    { label: t('auth.heroPillJoinEvents'), icon: Calendar },
+    { label: t('auth.heroPillFindCompanions'), icon: HeartHandshake },
+    { label: t('auth.heroPillPursuePassions'), icon: Sparkles },
+  ];
+  return (
+    <ul className={scroll ? 'flex w-max flex-nowrap gap-2.5' : 'flex flex-wrap gap-2.5'}>
+      {pills.map(({ label, icon: Icon }) => (
+        <li key={label} className="flex items-center gap-2 rounded-2xl bg-white/90 px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap text-[#133b32] shadow-[0_1px_2px_rgb(0_0_0/0.08)]">
+          <Icon className="size-4 shrink-0 text-[#b9572f]" aria-hidden />
+          {label}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 const POLICY_VERSION = '2026-10';
 const GOOGLE_NOTICES = new Set(['signup', 'failed', 'cancelled', 'disabled', 'unavailable']);
@@ -173,49 +195,37 @@ function SignInInner() {
   }
 
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1.05fr_1fr]">
+    <div className="grid min-h-dvh grid-cols-1 bg-gradient-to-br from-[#eaf4ef] via-[#fbf3e6] to-[#fbeadb] lg:grid-cols-[1.05fr_1fr]">
       {/* Brand panel */}
-      <aside className="relative hidden overflow-hidden bg-[#062f2d] text-white lg:flex lg:flex-col lg:gap-10 lg:px-12 lg:pt-12">
-        {/* An evening neighbourhood: a mother checks in from her balcony, her son walks home, a neighbour waves. */}
+      <aside className="relative hidden overflow-hidden text-[#133b32] lg:flex lg:flex-col lg:gap-9 lg:px-14 lg:pt-12 lg:pb-16">
+        {/* A golden-hour trail: a small, mixed-age group walking together — the idea that life keeps opening up, at any age. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/sign-in-sky.svg" alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover object-top" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_45%_at_50%_100%,rgb(243_166_96/0.85),rgb(201_112_63/0.35)_45%,transparent_75%)]" />
+        <img src="/images/sign-in-hero-day.svg" alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover object-center" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-white/55 via-white/0 to-white/10" />
         <div className="relative">
           <span className="inline-flex items-center gap-2.5">
             <svg viewBox="0 0 40 40" className="size-10" aria-hidden>
-              <circle cx="20" cy="20" r="18" fill="white" fillOpacity=".14" />
-              <circle cx="20" cy="20" r="8.5" fill="white" />
+              <circle cx="20" cy="20" r="18" fill="var(--brand)" fillOpacity=".14" />
+              <circle cx="20" cy="20" r="8.5" fill="var(--brand)" />
               <circle cx="20" cy="20" r="3.4" fill="var(--accent)" />
             </svg>
             <span className="font-display text-2xl font-semibold">LifeSphere</span>
           </span>
         </div>
-        <div className="relative max-w-lg [text-shadow:0_1px_12px_rgb(3_30_28/0.6)]">
-          <h1 className="font-display text-[2.6rem] leading-[1.08] font-semibold">{t('app.tagline')}</h1>
-          <ul className="mt-8 space-y-4 text-[1.02rem] text-white/95">
-            <li className="flex gap-3">
-              <HeartHandshake className="mt-0.5 size-5 shrink-0" aria-hidden />
-              <span>{t('auth.pitchFamily')}</span>
-            </li>
-            <li className="flex gap-3">
-              <Users className="mt-0.5 size-5 shrink-0" aria-hidden />
-              <span>{t('auth.pitchCommunity')}</span>
-            </li>
-            <li className="flex gap-3">
-              <Lock className="mt-0.5 size-5 shrink-0" aria-hidden />
-              <span>{t('auth.privacyPromise')}</span>
-            </li>
-          </ul>
+        <div className="relative max-w-lg">
+          <h1 className="font-display text-[2.5rem] leading-[1.1] font-semibold [text-shadow:0_1px_14px_rgb(255_255_255/0.55)]">
+            {t('app.tagline')}
+          </h1>
+          <p className="mt-4 max-w-md text-[1.05rem] text-[#1d4335]/90 [text-shadow:0_1px_10px_rgb(255_255_255/0.5)]">{t('auth.pitchFamily')}</p>
         </div>
-        <div aria-hidden className="relative -mx-12 min-h-[200px] flex-1">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/sign-in-town.svg" alt="" className="pointer-events-none absolute inset-0 size-full object-cover object-bottom" />
+        <div className="relative mt-auto">
+          <HeroPills t={t} />
         </div>
-        <div className="absolute end-6 bottom-1.5 text-xs text-white/60">© {new Date().getFullYear()} LifeSphere</div>
+        <div className="relative text-xs text-[#1d4335]/70">© {new Date().getFullYear()} LifeSphere</div>
       </aside>
 
       {/* Form */}
-      <main className="flex flex-col px-5 py-6 sm:px-10">
+      <main className="relative z-10 flex min-w-0 flex-col px-5 py-6 sm:px-10 lg:-ms-14 lg:rounded-s-[2.75rem] lg:bg-surface lg:px-14 lg:shadow-[-24px_0_60px_-28px_rgb(29_67_53/0.35)]">
         <div className="flex items-center justify-between">
           <Logo className="lg:invisible" />
           <label className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-muted focus-within:text-ink hover:text-ink">
@@ -230,13 +240,13 @@ function SignInInner() {
             </select>
           </label>
         </div>
-        {/* Phones and tablets: a strip of the same neighbourhood scene above the form. */}
-        <div aria-hidden className="relative mt-5 h-32 overflow-hidden rounded-2xl bg-[#062f2d] sm:h-40 lg:hidden">
+        {/* Phones and tablets: a strip of the same golden-hour trail scene above the form. */}
+        <div aria-hidden className="relative mt-5 h-32 overflow-hidden rounded-2xl sm:h-40 lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/sign-in-sky.svg" alt="" className="absolute inset-0 size-full object-cover object-top" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_70%_at_50%_100%,rgb(243_166_96/0.8),rgb(201_112_63/0.3)_45%,transparent_75%)]" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/images/sign-in-town.svg" alt="" className="absolute inset-0 size-full object-cover object-bottom" />
+          <img src="/images/sign-in-hero-day.svg" alt="" className="absolute inset-0 size-full object-cover object-[50%_68%]" />
+        </div>
+        <div className="-mx-5 min-w-0 overflow-x-auto px-5 pt-4 sm:-mx-10 sm:px-10 lg:hidden">
+          <HeroPills t={t} scroll />
         </div>
 
         <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-10">
@@ -254,22 +264,42 @@ function SignInInner() {
                   setDestination('');
                 }}
                 options={[
-                  { value: 'sms', label: t('auth.phoneTab') },
-                  { value: 'email', label: t('auth.emailTab') },
+                  {
+                    value: 'sms',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Phone className="size-4" aria-hidden />
+                        {t('auth.phoneTab')}
+                      </span>
+                    ),
+                  },
+                  {
+                    value: 'email',
+                    label: (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Mail className="size-4" aria-hidden />
+                        {t('auth.emailTab')}
+                      </span>
+                    ),
+                  },
                 ]}
               />
               {channel === 'sms' ? (
                 <PhoneInput label={t('auth.phoneLabel')} hint={t('auth.phoneHint')} value={destination} onChange={setDestination} country={country} onCountryChange={setCountry} required />
               ) : (
-                <Input
-                  label={t('auth.emailLabel')}
-                  type="email"
-                  autoComplete="email"
-                  value={destination}
-                  onChange={(e) => setDestination(e.target.value)}
-                  required
-                  className="h-13 text-lg"
-                />
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute start-3.5 top-[2.6rem] size-5 text-muted" aria-hidden />
+                  <Input
+                    label={t('auth.emailLabel')}
+                    type="email"
+                    autoComplete="email"
+                    value={destination}
+                    onChange={(e) => setDestination(e.target.value)}
+                    required
+                    className="h-13 ps-11 pe-11 text-lg"
+                  />
+                  {EMAIL_RE.test(destination.trim()) && <CheckCircle2 className="pointer-events-none absolute end-3.5 top-[2.6rem] size-5 text-ok" aria-hidden />}
+                </div>
               )}
 
               <div className="rounded-2xl border border-line bg-surface p-4">
@@ -298,8 +328,9 @@ function SignInInner() {
               </div>
 
               <ErrorNotice error={error} />
-              <Button type="submit" size="lg" className="w-full" loading={busy} disabled={!destination.trim() || !signupValid}>
+              <Button type="submit" size="lg" className="w-full justify-center gap-2" loading={busy} disabled={!destination.trim() || !signupValid}>
                 {busy ? t('auth.sending') : t('auth.sendCode')}
+                {!busy && <ArrowRight className="size-4" aria-hidden />}
               </Button>
               {googleOn && (
                 <>
