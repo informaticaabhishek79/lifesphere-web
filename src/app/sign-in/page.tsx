@@ -10,10 +10,39 @@ import type { LoginResult, OtpChallenge } from '@/lib/types';
 import { useI18n, LANGUAGE_OPTIONS, type Locale } from '@/i18n';
 import { Logo } from '@/components/brand';
 import { Button, ErrorNotice, Notice } from '@/components/ui';
-import { Checkbox, Input, Segmented } from '@/components/form';
+import { Checkbox, Input } from '@/components/form';
 import { PhoneInput, useDetectedCountry } from '@/components/phone';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/** A brighter, page-local stand-in for the shared `Segmented` control — this page wants a
+ *  vivid gradient-filled active tab, which isn't the right default for every other use of
+ *  `Segmented` across the app, so it's kept local rather than changing the shared component. */
+function BrightTabs<T extends string>({ value, onChange, options }: { value: T; onChange: (v: T) => void; options: { value: T; label: React.ReactNode }[] }) {
+  return (
+    <div role="radiogroup" className="inline-flex flex-wrap gap-1.5 rounded-2xl bg-[#eef6f2] p-1.5">
+      {options.map((o) => {
+        const active = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={active}
+            onClick={() => onChange(o.value)}
+            className={
+              active
+                ? 'rounded-xl bg-gradient-to-r from-[#0e8f74] to-[#1fbf96] px-4 py-2 text-sm font-semibold text-white shadow-[0_4px_12px_-4px_rgb(14_143_116/0.55)] transition-colors'
+                : 'rounded-xl px-4 py-2 text-sm font-semibold text-[#2f5c4a] transition-colors hover:bg-white/70'
+            }
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 function HeroPills({ t, scroll }: { t: ReturnType<typeof useI18n>['t']; scroll?: boolean }) {
   const pills: { label: string; icon: typeof Users }[] = [
@@ -228,7 +257,7 @@ function SignInInner() {
       </aside>
 
       {/* Form */}
-      <main className="relative z-10 flex min-w-0 flex-col px-5 py-6 sm:px-10 lg:-ms-14 lg:rounded-s-[2.75rem] lg:bg-surface lg:px-14 lg:shadow-[-24px_0_60px_-28px_rgb(29_67_53/0.35)]">
+      <main className="relative z-10 flex min-w-0 flex-col px-5 py-6 sm:px-10 lg:-ms-14 lg:rounded-s-[2.75rem] lg:bg-gradient-to-br lg:from-white lg:via-white lg:to-[#eef6f2] lg:px-14 lg:shadow-[-24px_0_60px_-28px_rgb(29_67_53/0.35)]">
         <div className="flex items-center justify-between">
           <Logo className="lg:invisible" />
           <label className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-sm font-semibold text-muted focus-within:text-ink hover:text-ink">
@@ -261,11 +290,12 @@ function SignInInner() {
           {step === 'start' && (
             <form onSubmit={sendCode} className="rise space-y-5">
               <div>
+                <span aria-hidden className="mb-3 block h-1.5 w-12 rounded-full bg-gradient-to-r from-[#0e8f74] to-[#b9572f]" />
                 <h2 className="font-display text-3xl font-semibold">{t('auth.title')}</h2>
                 <p className="mt-2 text-muted">{t('auth.subtitle')}</p>
               </div>
               {notice && <Notice tone="info">{notice}</Notice>}
-              <Segmented
+              <BrightTabs
                 value={channel}
                 onChange={(v) => {
                   setChannel(v);
@@ -310,7 +340,7 @@ function SignInInner() {
                 </div>
               )}
 
-              <div className="rounded-2xl border border-line bg-surface p-4">
+              <div className="rounded-2xl border border-[#d8ece3] bg-[#f3faf6] p-4 shadow-[0_1px_0_rgb(255_255_255/0.6)_inset]">
                 <Checkbox label={t('auth.newAccountToggle')} hint={!isNew ? t('auth.newAccountBody') : undefined} checked={isNew} onChange={setIsNew} />
                 {isNew && (
                   <div className="mt-4 space-y-4 border-t border-line pt-4">
