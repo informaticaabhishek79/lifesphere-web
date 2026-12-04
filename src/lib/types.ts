@@ -937,6 +937,33 @@ export interface EventAttendee {
   createdAt: ISO;
 }
 
+// ------------------------------------------------------------------ LifeStories
+export type StoryEntryVisibility = 'private' | 'shared';
+
+export interface StoryEntry {
+  id: ID;
+  authorId: ID;
+  title: string | null;
+  body: string;
+  visibility: StoryEntryVisibility;
+  createdAt: ISO;
+  updatedAt: ISO;
+  editedAt: ISO | null;
+}
+
+/** An entry someone else shared with you — carries the author's display info, which the author's own copy doesn't need. */
+export interface SharedStoryEntry extends StoryEntry {
+  authorName: string;
+  authorAvatarAttachmentId: ID | null;
+}
+
+export interface StoryEntryShare {
+  userId: ID;
+  displayName: string;
+  avatarAttachmentId: ID | null;
+  sharedAt: ISO;
+}
+
 export interface CivicIssue {
   id: ID;
   reporterId: ID;

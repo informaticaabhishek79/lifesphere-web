@@ -70,6 +70,7 @@ function useNav() {
             { href: '/discover', label: t('nav.discover'), icon: Compass },
             { href: '/experiences', label: t('nav.experiences'), icon: Plane },
             { href: '/events', label: t('nav.events'), icon: PartyPopper },
+            { href: '/stories', label: t('nav.stories'), icon: BookOpen },
           ]
         : [],
     },
