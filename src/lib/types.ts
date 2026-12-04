@@ -872,6 +872,71 @@ export interface CompanionMessage {
   heldForReview?: boolean;
 }
 
+// ------------------------------------------------------------------ LifeExperiences (trips)
+export type TripStatus = 'open' | 'closed' | 'cancelled' | 'completed';
+export type TripParticipantStatus = 'none' | 'joined' | 'left' | 'removed';
+
+export interface TripSummary {
+  id: ID;
+  organiserId: ID;
+  organiserName: string;
+  organiserAvatarAttachmentId: ID | null;
+  title: string;
+  description: string | null;
+  destination: string;
+  startDate: string;
+  endDate: string | null;
+  capacity: number | null;
+  status: TripStatus;
+  participantCount: number;
+  createdAt: ISO;
+}
+
+export interface TripDetail extends Omit<TripSummary, 'organiserName' | 'organiserAvatarAttachmentId'> {
+  myStatus: TripParticipantStatus;
+}
+
+export interface TripParticipant {
+  userId: ID;
+  displayName: string;
+  avatarAttachmentId: ID | null;
+  role: 'organiser' | 'participant';
+  joinedAt: ISO;
+}
+
+// ------------------------------------------------------------------ LifeEvents
+export type EventStatus = 'scheduled' | 'cancelled' | 'completed';
+export type EventRegistrationStatus = 'none' | 'registered' | 'waitlisted' | 'cancelled';
+
+export interface EventSummary {
+  id: ID;
+  organiserId: ID;
+  organiserName: string;
+  organiserAvatarAttachmentId: ID | null;
+  title: string;
+  description: string | null;
+  locationText: string;
+  startAt: ISO;
+  endAt: ISO | null;
+  capacity: number | null;
+  status: EventStatus;
+  registeredCount: number;
+  waitlistedCount: number;
+  createdAt: ISO;
+}
+
+export interface EventDetail extends Omit<EventSummary, 'organiserName' | 'organiserAvatarAttachmentId'> {
+  myStatus: EventRegistrationStatus;
+}
+
+export interface EventAttendee {
+  userId: ID;
+  displayName: string;
+  avatarAttachmentId: ID | null;
+  status: 'registered' | 'waitlisted';
+  createdAt: ISO;
+}
+
 export interface CivicIssue {
   id: ID;
   reporterId: ID;
