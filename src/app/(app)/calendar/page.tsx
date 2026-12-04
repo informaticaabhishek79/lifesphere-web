@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, MapPin, Plus, Repeat, Users } from 'lucide-react';
+import { CalendarCheck, CalendarDays, CalendarRange, ChevronLeft, ChevronRight, Clock, MapPin, Plus, Repeat, Users } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/hooks';
 import { useHouseholds, usePeople } from '@/lib/data';
@@ -10,8 +10,8 @@ import { isoToLocalInput, localInputToIso } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import type { CalendarEvent, EventKind, Visibility } from '@/lib/types';
 import { useI18n } from '@/i18n';
-import { Badge, Button, cx, ErrorNotice, KeyValue, LoadingBlock, PageHeader } from '@/components/ui';
-import { Checkbox, CheckboxGroup, Input, Segmented, Select, Textarea } from '@/components/form';
+import { Badge, Button, cx, ErrorNotice, KeyValue, LoadingBlock } from '@/components/ui';
+import { Checkbox, CheckboxGroup, Input, Select, Textarea } from '@/components/form';
 import { Dialog, FormDialog, useConfirm } from '@/components/dialog';
 import { StatusBadge } from '@/components/status';
 
@@ -70,6 +70,28 @@ function monthRange(cursor: Date) {
 
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
+/** Pastel pill colours per event kind (decorative, page-local). */
+const KIND_PILL: Record<EventKind, { pill: string; dot: string; tile: string }> = {
+  appointment: { pill: 'bg-[#e4f0fd] text-[#1f5fae]', dot: 'bg-[#3b82f6]', tile: 'from-[#e8f2fe] to-[#d3e6fc] text-[#1f5fae]' },
+  visit: { pill: 'bg-[#fde7df] text-[#b4462a]', dot: 'bg-[#f07a55]', tile: 'from-[#fff0ea] to-[#fcdccf] text-[#b4462a]' },
+  errand: { pill: 'bg-[#fdf0d6] text-[#94600a]', dot: 'bg-[#f2a630]', tile: 'from-[#fff7e6] to-[#fde7bf] text-[#94600a]' },
+  activity: { pill: 'bg-[#dff3e6] text-[#1c7a46]', dot: 'bg-[#34a865]', tile: 'from-[#ecf9f1] to-[#d3efdf] text-[#1c7a46]' },
+  other: { pill: 'bg-[#ece8f8] text-[#5b4a9e]', dot: 'bg-[#8b7bd8]', tile: 'from-[#f4f1fd] to-[#e3ddf8] text-[#5b4a9e]' },
+};
+
+const pill = 'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-[0.9rem] font-semibold whitespace-nowrap transition-colors';
+const pillWhite = 'bg-surface text-ink shadow-[0_4px_14px_-6px_rgb(20_45_38/0.28)] hover:bg-surface-2';
+const pillDark = 'bg-[#155e4f] text-white shadow-[0_8px_18px_-10px_rgb(21_94_79/0.9)] hover:bg-[#114e42]';
+const roundBtn = 'flex size-10 sm:size-11 shrink-0 items-center justify-center rounded-full bg-surface text-ink shadow-[0_4px_14px_-6px_rgb(20_45_38/0.28)] hover:bg-surface-2';
+
+function weekRange(now: Date) {
+  const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7)); // Monday
+  const end = new Date(start);
+  end.setDate(start.getDate() + 7);
+  return { start, end };
+}
+
 export default function CalendarPage() {
   const { t, e, tag } = useI18n();
   const { fmt, me } = useSession();
@@ -80,6 +102,12 @@ export default function CalendarPage() {
   const q = useQuery({
     queryKey: ['calendar', gridStart.toISOString()],
     queryFn: () => api.get<{ items: CalendarEvent[] }>('/v1/calendar/events', { from: gridStart.toISOString(), to: gridEnd.toISOString() }),
+  });
+  // "Today" and "This week" always describe the real current week, whichever month is on screen.
+  const week = weekRange(new Date());
+  const weekQ = useQuery({
+    queryKey: ['calendar', 'week', week.start.toISOString()],
+    queryFn: () => api.get<{ items: CalendarEvent[] }>('/v1/calendar/events', { from: week.start.toISOString(), to: week.end.toISOString() }),
   });
   const [form, setForm] = useState<EventForm | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -106,127 +134,214 @@ export default function CalendarPage() {
     qc.invalidateQueries({ queryKey: ['dashboard'] });
   };
   const upcoming = (q.data?.items ?? []).filter((ev) => new Date(ev.occurrenceEnd ?? ev.occurrenceStart ?? ev.startsAt) >= new Date(new Date().setHours(0, 0, 0, 0)));
+  const startOf = (ev: CalendarEvent) => new Date(ev.occurrenceStart ?? ev.startsAt);
+  const todayCount = weekQ.data ? weekQ.data.items.filter((ev) => dayKey(startOf(ev)) === today).length : undefined;
+  const weekCount = weekQ.data?.items.length;
+  const monthCount = q.data ? q.data.items.filter((ev) => startOf(ev).getMonth() === first.getMonth() && startOf(ev).getFullYear() === first.getFullYear()).length : undefined;
+  const monthName = new Intl.DateTimeFormat(tag, { month: 'long' }).format(first);
+  const newEvent = (start?: Date) => {
+    setEditingId(null);
+    setForm(blank(start));
+  };
 
   return (
     <div>
-      <PageHeader
-        title={t('nav.calendar')}
-        actions={
-          <Button
-            icon={<Plus className="size-4" />}
-            onClick={() => {
-              setEditingId(null);
-              setForm(blank());
-            }}
-          >
-            {t('calendar.new')}
-          </Button>
-        }
-      />
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))} aria-label={t('common.back')}>
-            <ChevronLeft className="flip-rtl size-4" />
-          </Button>
-          <h2 className="min-w-[10rem] text-center text-lg font-semibold">{new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric' }).format(first)}</h2>
-          <Button variant="secondary" size="sm" onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))} aria-label={t('common.next')}>
-            <ChevronRight className="flip-rtl size-4" />
-          </Button>
-          <Button variant="ghost" size="sm" onClick={() => setCursor(new Date())}>
-            {t('common.today')}
-          </Button>
-        </div>
-        <Segmented
-          value={view}
-          onChange={setView}
-          options={[
-            { value: 'month', label: t('calendar.month') },
-            { value: 'agenda', label: t('calendar.agenda') },
-          ]}
-        />
-      </div>
-      <ErrorNotice error={q.error} onRetry={q.refetch} />
-      {q.isLoading && <LoadingBlock />}
-
-      {view === 'month' ? (
-        <div className="card overflow-hidden">
-          <div className="grid grid-cols-7 border-b border-line bg-surface-2 text-center text-xs font-semibold uppercase tracking-wide text-muted">
-            {weekdays.map((w) => (
-              <div key={w} className="py-2">
-                {w}
-              </div>
-            ))}
+      <CalendarBackdrop />
+      <div className="relative z-10">
+        {/* Hero */}
+        <div className="relative mb-5 px-1 sm:px-2">
+          <HeroArt className="pointer-events-none absolute -top-3 right-0 hidden h-[10rem] w-auto lg:block" />
+          <div className="relative flex items-center gap-4 pt-1">
+            <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#dff5ea] to-[#d6ebf7] text-[#147a5c] shadow-[0_8px_20px_-10px_rgb(20_122_92/0.55)]">
+              <CalendarDays className="size-8" strokeWidth={1.8} />
+            </span>
+            <div>
+              <h1 className="font-display text-[2.3rem] leading-none font-bold tracking-tight text-[#14201d] sm:text-[2.7rem]">{t('nav.calendar')}</h1>
+              <p className="mt-2 text-[1.02rem] text-[#33403c]">{t('calendar.heroSubtitle')}</p>
+            </div>
           </div>
-          <div className="grid grid-cols-7">
-            {days.map((d) => {
-              const k = dayKey(d);
-              const evs = byDay.get(k) ?? [];
-              const inMonth = d.getMonth() === first.getMonth();
-              return (
-                <button
-                  type="button"
-                  key={k}
-                  onClick={() => {
-                    const s = new Date(d);
-                    s.setHours(10, 0, 0, 0);
-                    setEditingId(null);
-                    setForm(blank(s));
-                  }}
-                  className={cx('flex min-h-[5.5rem] flex-col items-stretch justify-start border-e border-b border-line p-1.5 text-start transition-colors hover:bg-surface-2 sm:min-h-[7rem]', !inMonth && 'bg-bg/60 text-muted')}
-                >
-                  <span className={cx('inline-flex size-7 items-center justify-center rounded-full text-sm font-semibold', k === today && 'bg-brand text-brand-ink')}>{d.getDate()}</span>
-                  <div className="mt-1 space-y-1">
-                    {evs.slice(0, 3).map((ev) => (
-                      <span
-                        key={`${ev.id}-${ev.occurrenceStart}`}
-                        role="button"
-                        tabIndex={0}
-                        onClick={(x) => {
-                          x.stopPropagation();
-                          setSelected(ev);
-                        }}
-                        onKeyDown={(x) => {
-                          if (x.key === 'Enter') {
-                            x.stopPropagation();
-                            setSelected(ev);
-                          }
-                        }}
-                        className={cx('block truncate rounded-md border px-1.5 py-0.5 text-[0.72rem] font-semibold', KIND_COLOR[ev.kind], ev.cancelledAt && 'line-through opacity-60')}
-                      >
-                        {!ev.allDay && <span className="hidden font-normal sm:inline">{fmt.time(ev.occurrenceStart ?? ev.startsAt)} </span>}
-                        {ev.title}
-                      </span>
-                    ))}
-                    {evs.length > 3 && <span className="block text-[0.7rem] text-muted">+{evs.length - 3}</span>}
-                  </div>
+          <svg aria-hidden viewBox="0 0 180 12" className="ms-[5.75rem] mt-1.5 h-3 w-44 text-[#f2b134]">
+            <path d="M3 8C50 2 120 2 177 7" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
+          </svg>
+        </div>
+
+        {/* Summary */}
+        <div className="relative mb-6 grid grid-cols-3 gap-2 sm:gap-3.5">
+          <StatCard tone="mint" Icon={CalendarCheck} label={t('common.today')} value={todayCount} />
+          <StatCard tone="sky" Icon={CalendarRange} label={t('calendar.thisWeek')} value={weekCount} />
+          <StatCard tone="peach" Icon={CalendarDays} label={t('calendar.inMonth', { month: monthName })} value={monthCount} />
+        </div>
+
+        {/* Toolbar */}
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <button type="button" className={roundBtn} onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1))} aria-label={t('common.back')}>
+              <ChevronLeft className="flip-rtl size-5" />
+            </button>
+            <h2 className="text-center font-display text-[1.15rem] font-bold whitespace-nowrap text-[#14201d] sm:min-w-[11rem] sm:text-[1.45rem]">{new Intl.DateTimeFormat(tag, { month: 'long', year: 'numeric' }).format(first)}</h2>
+            <button type="button" className={roundBtn} onClick={() => setCursor(new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1))} aria-label={t('common.next')}>
+              <ChevronRight className="flip-rtl size-5" />
+            </button>
+            <button type="button" className={cx(pill, pillWhite, 'ms-1 px-4 sm:px-5')} onClick={() => setCursor(new Date())}>
+              {t('common.today')}
+            </button>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div role="tablist" className="flex gap-1 rounded-full bg-surface p-1 shadow-[0_4px_14px_-6px_rgb(20_45_38/0.28)]">
+              {(['month', 'agenda'] as const).map((v) => (
+                <button key={v} role="tab" type="button" aria-selected={view === v} onClick={() => setView(v)} className={cx('h-9 rounded-full px-4 text-[0.88rem] font-semibold transition-colors', view === v ? 'bg-[#155e4f] text-white' : 'text-ink-2 hover:text-ink')}>
+                  {v === 'month' ? t('calendar.month') : t('calendar.agenda')}
                 </button>
+              ))}
+            </div>
+            <button type="button" onClick={() => newEvent()} className={cx(pill, pillDark)}>
+              <Plus className="size-[1.15rem]" strokeWidth={2} />
+              {t('calendar.new')}
+            </button>
+          </div>
+        </div>
+
+        <ErrorNotice error={q.error} onRetry={q.refetch} />
+        {q.isLoading && <LoadingBlock />}
+
+        {view === 'month' ? (
+          <>
+            <div className="overflow-hidden rounded-[1.6rem] border border-white bg-surface/90 shadow-[0_14px_40px_-22px_rgb(20_50_40/0.35)]">
+              <div className="grid grid-cols-7 bg-gradient-to-r from-[#eef8f2] to-[#eef5fa] text-center text-[0.72rem] font-bold tracking-[0.08em] text-[#2b6b58] uppercase">
+                {weekdays.map((w, i) => (
+                  <div key={w} className={cx('py-3', i >= 5 && 'text-[#c0562f]')}>
+                    {w}
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-7">
+                {days.map((d, i) => {
+                  const k = dayKey(d);
+                  const evs = byDay.get(k) ?? [];
+                  const inMonth = d.getMonth() === first.getMonth();
+                  const isToday = k === today;
+                  return (
+                    <button
+                      type="button"
+                      key={k}
+                      onClick={() => {
+                        const s = new Date(d);
+                        s.setHours(10, 0, 0, 0);
+                        newEvent(s);
+                      }}
+                      className={cx(
+                        'group relative flex min-h-[5.5rem] flex-col items-stretch justify-start border-t border-[#edf1ee] p-1.5 text-start transition-colors sm:min-h-[7rem] sm:p-2',
+                        i % 7 !== 6 && 'border-e',
+                        !inMonth ? 'bg-[#f7f8f7] text-[#a3aca8]' : i % 7 >= 5 ? 'bg-[#fdfbf8]' : 'bg-transparent',
+                        isToday && 'bg-gradient-to-br from-[#eaf8f0] to-[#e5f2f8]',
+                        'hover:bg-[#f2faf6]',
+                      )}
+                    >
+                      <span className="flex items-center justify-between">
+                        <span
+                          className={cx(
+                            'inline-flex size-8 items-center justify-center rounded-full text-[0.9rem] font-semibold',
+                            isToday ? 'bg-[#155e4f] text-white shadow-[0_6px_14px_-6px_rgb(21_94_79/0.8)] ring-4 ring-[#155e4f]/12' : inMonth ? 'text-[#1d2a26]' : '',
+                          )}
+                        >
+                          {d.getDate()}
+                        </span>
+                        <Plus aria-hidden className="size-4 text-[#2b6b58] opacity-0 transition-opacity group-hover:opacity-70" />
+                      </span>
+                      <div className="mt-1 space-y-1">
+                        {evs.slice(0, 3).map((ev) => (
+                          <span
+                            key={`${ev.id}-${ev.occurrenceStart}`}
+                            role="button"
+                            tabIndex={0}
+                            onClick={(x) => {
+                              x.stopPropagation();
+                              setSelected(ev);
+                            }}
+                            onKeyDown={(x) => {
+                              if (x.key === 'Enter') {
+                                x.stopPropagation();
+                                setSelected(ev);
+                              }
+                            }}
+                            className={cx('flex items-center gap-1.5 truncate rounded-full px-2 py-0.5 text-[0.72rem] font-semibold', KIND_PILL[ev.kind].pill, ev.cancelledAt && 'line-through opacity-60')}
+                          >
+                            <span aria-hidden className={cx('size-1.5 shrink-0 rounded-full', KIND_PILL[ev.kind].dot)} />
+                            <span className="truncate">
+                              {!ev.allDay && <span className="hidden font-normal sm:inline">{fmt.time(ev.occurrenceStart ?? ev.startsAt)} </span>}
+                              {ev.title}
+                            </span>
+                          </span>
+                        ))}
+                        {evs.length > 3 && <span className="block ps-2 text-[0.7rem] font-semibold text-[#2b6b58]">+{evs.length - 3}</span>}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            {/* Legend */}
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 px-2 text-[0.82rem] text-ink-2">
+              {KINDS.map((k) => (
+                <span key={k} className="inline-flex items-center gap-2">
+                  <span aria-hidden className={cx('size-2.5 rounded-full', KIND_PILL[k].dot)} />
+                  {e('eventKind', k)}
+                </span>
+              ))}
+            </div>
+          </>
+        ) : upcoming.length === 0 && !q.isLoading ? (
+          <div className="flex flex-col items-center gap-6 rounded-[1.75rem] border border-white bg-surface/90 px-6 py-8 text-center shadow-[0_14px_40px_-20px_rgb(20_50_40/0.3)] sm:flex-row sm:gap-10 sm:px-12 sm:text-start">
+            <EmptyArt className="h-40 w-auto shrink-0 sm:h-48" />
+            <div className="flex flex-col items-center sm:items-start">
+              <h2 className="font-display text-[1.75rem] leading-tight font-bold text-ink">{t('calendar.emptyTitle')}</h2>
+              <p className="mt-2 max-w-[22rem] text-[0.98rem] leading-relaxed text-ink-2">{t('calendar.emptyBody')}</p>
+              <button type="button" onClick={() => newEvent()} className={cx(pill, pillDark, 'mt-6 h-[3.25rem] px-8 text-[0.98rem]')}>
+                <Plus className="size-5" strokeWidth={2} />
+                {t('calendar.addEvent')}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {upcoming.map((ev) => {
+              const st = ev.occurrenceStart ?? ev.startsAt;
+              const tone = KIND_PILL[ev.kind];
+              return (
+                <li key={`${ev.id}-${ev.occurrenceStart}`}>
+                  <button type="button" onClick={() => setSelected(ev)} className="flex w-full items-center gap-4 rounded-2xl border border-white bg-surface/90 px-4 py-3.5 text-start shadow-[0_8px_24px_-16px_rgb(20_50_40/0.4)] transition hover:shadow-[0_12px_28px_-16px_rgb(20_50_40/0.5)]">
+                    <div className={cx('flex w-[4.25rem] shrink-0 flex-col items-center rounded-2xl bg-gradient-to-br py-2', tone.tile)}>
+                      <span className="text-[0.7rem] font-bold tracking-wide uppercase">{fmt.date(st, { weekday: 'short' })}</span>
+                      <span className="font-display text-[1.6rem] leading-none font-bold">{fmt.date(st, { day: 'numeric' })}</span>
+                      <span className="text-[0.68rem] font-semibold">{fmt.date(st, { month: 'short' })}</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className={cx('truncate font-semibold text-ink', ev.cancelledAt && 'line-through opacity-60')}>{ev.title}</div>
+                      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                        <span className="inline-flex items-center gap-1.5">
+                          <Clock className="size-3.5" />
+                          {ev.allDay ? t('calendar.allDay') : fmt.time(st)}
+                        </span>
+                        {ev.locationText && (
+                          <span className="inline-flex min-w-0 items-center gap-1.5">
+                            <MapPin className="size-3.5 shrink-0" />
+                            <span className="truncate">{ev.locationText}</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                    <span className={cx('hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.75rem] font-semibold sm:inline-flex', tone.pill)}>
+                      <span aria-hidden className={cx('size-1.5 rounded-full', tone.dot)} />
+                      {e('eventKind', ev.kind)}
+                    </span>
+                    {ev.recurrenceRule && <Repeat className="size-4 shrink-0 text-muted" />}
+                  </button>
+                </li>
               );
             })}
-          </div>
-        </div>
-      ) : (
-        <ul className="space-y-2">
-          {upcoming.length === 0 && <li className="rounded-xl bg-surface-2 px-4 py-8 text-center text-muted">{t('calendar.empty')}</li>}
-          {upcoming.map((ev) => (
-            <li key={`${ev.id}-${ev.occurrenceStart}`}>
-              <button type="button" onClick={() => setSelected(ev)} className="card flex w-full items-center gap-4 px-4 py-3 text-start hover:border-line-strong">
-                <div className="w-20 shrink-0 text-center">
-                  <div className="text-xs font-semibold uppercase text-accent">{fmt.date(ev.occurrenceStart ?? ev.startsAt, { weekday: 'short' })}</div>
-                  <div className="text-2xl font-bold">{fmt.date(ev.occurrenceStart ?? ev.startsAt, { day: 'numeric' })}</div>
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="truncate font-semibold">{ev.title}</div>
-                  <div className="text-sm text-muted">
-                    {ev.allDay ? t('calendar.allDay') : fmt.time(ev.occurrenceStart ?? ev.startsAt)} · {e('eventKind', ev.kind)}
-                    {ev.locationText && ` · ${ev.locationText}`}
-                  </div>
-                </div>
-                {ev.recurrenceRule && <Repeat className="size-4 text-muted" />}
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
+          </ul>
+        )}
+      </div>
 
       {selected && (
         <EventDetail
@@ -257,6 +372,120 @@ export default function CalendarPage() {
       )}
       {form && <EventFormDialog form={form} setForm={setForm} editingId={editingId} onClose={() => setForm(null)} onSaved={refresh} />}
     </div>
+  );
+}
+
+/** Soft mint-to-sky wash behind the top of the page (and the transparent top bar), with a warm
+ *  glow where the hero art sits. Positioned against the shell's `relative isolate` column. */
+function CalendarBackdrop() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[30rem] overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-[#eef8f2] via-[#f2f7fa] to-[#f6f8f6]" />
+      <div className="absolute -top-40 right-[14%] size-[32rem] rounded-full bg-[radial-gradient(circle,rgb(255_230_170/0.85),rgb(255_220_180/0.3)_42%,transparent_68%)]" />
+      <div className="absolute top-10 right-[40%] size-40 rounded-full bg-[#cdeedd]/60 blur-3xl" />
+      <div className="absolute top-16 right-[4%] size-56 rounded-full bg-[#cfe5f6]/70 blur-3xl" />
+      <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-bg" />
+    </div>
+  );
+}
+
+const statTones = {
+  mint: { card: 'from-[#f3fbf6] to-[#dcf2e5]', chip: 'bg-[#d2eedd] text-[#1f8a5c]', wave: '#c6e9d4' },
+  sky: { card: 'from-[#f5faff] to-[#dfedfb]', chip: 'bg-[#d3e6fb] text-[#2f7de1]', wave: '#cfe2f8' },
+  peach: { card: 'from-[#fff7ee] to-[#fde4ca]', chip: 'bg-[#fde3c0] text-[#e0801c]', wave: '#fbd4ad' },
+} as const;
+
+function StatCard({ tone, Icon, label, value }: { tone: keyof typeof statTones; Icon: typeof CalendarDays; label: string; value?: number }) {
+  const c = statTones[tone];
+  return (
+    <div className={cx('relative overflow-hidden rounded-[1.25rem] border-2 border-white/90 bg-gradient-to-br px-3 py-3 shadow-[0_12px_30px_-14px_rgb(20_50_40/0.35)] sm:rounded-[1.5rem] sm:px-5 sm:py-4', c.card)}>
+      <svg aria-hidden viewBox="0 0 300 60" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-12 w-full">
+        <path d="M0 42C60 20 110 52 170 36S260 6 300 22V60H0Z" fill={c.wave} fillOpacity="0.7" />
+      </svg>
+      <div className="relative flex items-center gap-4">
+        <span className={cx('hidden size-14 shrink-0 items-center justify-center rounded-2xl sm:flex', c.chip)}>
+          <Icon className="size-7" strokeWidth={1.9} />
+        </span>
+        <div className="min-w-0">
+          <div className="truncate text-[0.78rem] font-semibold text-[#14201d] sm:text-[0.95rem]">{label}</div>
+          <div className="mt-0.5 font-display text-[1.5rem] leading-none font-bold tabular-nums text-[#14201d] sm:text-[1.9rem]">{value ?? '–'}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Hero art: a wall planner page with coloured event bars, a pencil, a coffee cup and a plant. */
+function HeroArt({ className }: { className?: string }) {
+  const bars: [number, number, number, string][] = [
+    [0, 0, 2, '#7cc4f0'],
+    [2, 1, 1, '#f5a48a'],
+    [1, 2, 2, '#8fd3a8'],
+    [3, 2, 1, '#f6c45e'],
+    [0, 3, 1, '#b7a6ee'],
+    [2, 3, 2, '#7cc4f0'],
+  ];
+  return (
+    <svg viewBox="0 0 420 200" className={className} aria-hidden>
+      <ellipse cx="210" cy="190" rx="200" ry="9" fill="#dfece6" />
+      {/* planner */}
+      <g transform="rotate(-5 150 110)">
+        <rect x="60" y="28" width="196" height="160" rx="14" fill="#2f7d63" />
+        <rect x="54" y="22" width="196" height="160" rx="14" fill="#ffffff" />
+        <path d="M54 36a14 14 0 0 1 14-14h168a14 14 0 0 1 14 14v18H54z" fill="#1f8a5c" />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <path key={i} d={`M${76 + i * 30} 32v-16a7 7 0 0 1 14 0v6`} stroke="#f2b134" strokeWidth="5" fill="none" strokeLinecap="round" />
+        ))}
+        {Array.from({ length: 4 }).map((_, c) =>
+          Array.from({ length: 4 }).map((__, r) => <rect key={`${c}-${r}`} x={68 + c * 44} y={66 + r * 28} width="38" height="22" rx="5" fill="#f1f6f3" />),
+        )}
+        {bars.map(([c, r, w, col], i) => (
+          <rect key={i} x={70 + c * 44} y={74 + r * 28} width={w * 44 - 10} height="7" rx="3.5" fill={col} />
+        ))}
+        <circle cx="218" cy="125" r="13" fill="none" stroke="#e4467d" strokeWidth="3.5" />
+      </g>
+      {/* pencil */}
+      <g transform="rotate(28 268 110)">
+        <rect x="262" y="40" width="13" height="96" rx="3" fill="#f2b134" />
+        <rect x="262" y="40" width="13" height="11" rx="3" fill="#e4467d" />
+        <path d="M262 136h13l-6.5 18z" fill="#f6dcb4" />
+        <path d="M266 146h5l-2.5 8z" fill="#3a3a3a" />
+      </g>
+      {/* coffee */}
+      <path d="M300 158c14 0 14 21 0 21" fill="none" stroke="#e2c18f" strokeWidth="5" strokeLinecap="round" />
+      <path d="M252 150h50v18c0 12-11 20-25 20s-25-8-25-20z" fill="#fff7ea" stroke="#e8d4b0" strokeWidth="2" />
+      <ellipse cx="277" cy="150" rx="25" ry="5" fill="#a5663a" />
+      <path d="M268 140c-5-7 5-11 0-19M282 138c-4-6 4-10 0-16" stroke="#9fd3b6" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+      {/* plant */}
+      <path d="M362 120C346 98 346 74 358 58 370 80 370 104 362 120ZM364 120C374 92 394 80 414 82 408 104 388 118 364 120ZM360 120C344 108 322 102 312 88 334 86 352 100 360 120Z" fill="#5bb062" />
+      <path d="M366 120C372 98 386 84 402 76 400 98 388 112 366 120Z" fill="#8fd17a" />
+      <path d="M338 126h50l-7 58h-36z" fill="#e8a43a" />
+      <rect x="334" y="119" width="58" height="11" rx="4" fill="#f1b956" />
+    </svg>
+  );
+}
+
+/** Empty-state art for the Upcoming view: a calendar page with a single highlighted day. */
+function EmptyArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 320 200" className={className} aria-hidden>
+      <path d="M30 140C14 90 70 40 150 48 206 22 286 36 300 90 312 140 278 186 210 188L90 190C50 190 36 168 30 140Z" fill="#eaf5ef" />
+      <ellipse cx="164" cy="186" rx="130" ry="9" fill="#dcebe3" />
+      <rect x="86" y="40" width="150" height="140" rx="14" fill="#2f7d63" />
+      <rect x="80" y="34" width="150" height="140" rx="14" fill="#ffffff" />
+      <path d="M80 48a14 14 0 0 1 14-14h122a14 14 0 0 1 14 14v16H80z" fill="#1f8a5c" />
+      {[0, 1, 2, 3].map((i) => (
+        <path key={i} d={`M${104 + i * 30} 44v-14a7 7 0 0 1 14 0v4`} stroke="#f2b134" strokeWidth="5" fill="none" strokeLinecap="round" />
+      ))}
+      {Array.from({ length: 12 }).map((_, i) => (
+        <rect key={i} x={94 + (i % 4) * 32} y={76 + Math.floor(i / 4) * 30} width="24" height="22" rx="5" fill={i === 6 ? '#ffe3d4' : '#eef4f1'} />
+      ))}
+      <path d="M163 87h0" />
+      <path d="M162 138l5 5 10-11" stroke="#e4467d" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" transform="translate(0 -38)" />
+      <path d="M250 92C236 72 238 50 250 36 262 56 262 78 250 92ZM252 92C262 68 280 58 298 60 292 80 274 92 252 92Z" fill="#5bb062" />
+      <path d="M232 98h40l-6 44h-28z" fill="#e8a43a" />
+      <rect x="228" y="92" width="48" height="10" rx="4" fill="#f1b956" />
+    </svg>
   );
 }
 

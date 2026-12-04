@@ -524,6 +524,12 @@ export const en = {
   },
   calendar: {
     new: 'New event',
+    heroSubtitle: 'Plan your days and make time for what matters.',
+    thisWeek: 'This week',
+    inMonth: 'In {month}',
+    emptyTitle: 'Nothing coming up',
+    emptyBody: 'Add an appointment, visit or errand and it will show up here.',
+    addEvent: 'Add an event',
     edit: 'Edit event',
     month: 'Month',
     agenda: 'Upcoming',

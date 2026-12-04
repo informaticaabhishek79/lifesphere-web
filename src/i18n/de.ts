@@ -529,6 +529,12 @@ export const de: DeepPartial<Messages> = {
   },
   calendar: {
     new: 'Neuer Termin',
+    heroSubtitle: 'Plane deine Tage und nimm dir Zeit für das, was zählt.',
+    thisWeek: 'Diese Woche',
+    inMonth: 'Im {month}',
+    emptyTitle: 'Nichts geplant',
+    emptyBody: 'Füge einen Termin, Besuch oder eine Besorgung hinzu – sie erscheinen hier.',
+    addEvent: 'Termin hinzufügen',
     edit: 'Termin bearbeiten',
     month: 'Monat',
     agenda: 'Demnächst',
