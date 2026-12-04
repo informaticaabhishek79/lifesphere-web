@@ -568,6 +568,16 @@ export const hi: DeepPartial<Messages> = {
   },
   households: {
     intro: 'साथ रहने वालों के साथ घर के काम, सूचियाँ और घोषणाएँ साझा करें।',
+    feature: {
+      chores: 'काम बाँटें',
+      choresBody: 'सबको एक साथ रखें',
+      lists: 'साझा सूचियाँ',
+      listsBody: 'किराना, ज़रूरी सामान और भी बहुत कुछ',
+      announce: 'घोषणाएँ',
+      announceBody: 'सबको जानकारी में रखें',
+      together: 'परिवार का सहयोग',
+      togetherBody: 'मिलकर योजना बनाएँ, साझा करें और करें',
+    },
     new: 'नया घर',
     namePlaceholder: 'जैसे शर्मा निवास',
     empty: 'अभी कोई घर नहीं',

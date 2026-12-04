@@ -568,6 +568,16 @@ export const ar: DeepPartial<Messages> = {
   },
   households: {
     intro: 'شارك المهام والقوائم والإعلانات مع من يعيشون معك.',
+    feature: {
+      chores: 'إدارة المهام المنزلية',
+      choresBody: 'أبقِ الجميع على وفاق',
+      lists: 'قوائم مشتركة',
+      listsBody: 'البقالة والأساسيات والمزيد',
+      announce: 'الإعلانات',
+      announceBody: 'أبقِ الجميع على اطلاع',
+      together: 'تعاون العائلة',
+      togetherBody: 'خطّطوا وشاركوا وأنجزوا معًا',
+    },
     new: 'منزل جديد',
     namePlaceholder: 'مثلًا: بيتنا',
     empty: 'لا توجد منازل بعد',
