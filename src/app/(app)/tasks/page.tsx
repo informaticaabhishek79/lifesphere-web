@@ -15,7 +15,8 @@ import { Badge, Button, cx, ErrorNotice, IconButton, LoadingBlock, LoadMore } fr
 import { Input, Select } from '@/components/form';
 import { FormDialog, useConfirm, useToast } from '@/components/dialog';
 import { PriorityBadge } from '@/components/status';
-import { emptyTask, formToCreate, TaskFields } from '@/components/task-form';
+import { emptyTask, formToCreate } from '@/components/task-form';
+import { NewTaskDialog } from '@/components/new-task-dialog';
 import { TaskList } from '@/components/task-list';
 
 type Tab = 'mine' | 'household' | 'shared' | 'offered' | 'done';
@@ -151,22 +152,20 @@ function Inner() {
       )}
       </div>
 
-      <FormDialog
+      <NewTaskDialog
         open={creating}
         onClose={() => {
           setCreating(false);
           if (params.get('new')) router.replace('/tasks');
         }}
-        title={t('tasks.new')}
-        submitLabel={t('common.create')}
+        value={form}
+        onChange={setForm}
         disabled={!form.title.trim() || (!!form.repeat && !form.dueAt)}
         onSubmit={async () => {
           await api.post('/v1/tasks', formToCreate(form));
           invalidate();
         }}
-      >
-        <TaskFields value={form} onChange={setForm} mode="create" />
-      </FormDialog>
+      />
 
       <CategoriesDialog open={catsOpen} onClose={() => setCatsOpen(false)} categories={categories.data ?? []} />
     </div>
