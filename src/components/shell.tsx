@@ -424,9 +424,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // The top bar is transparent at the top of the page (so a page's hero photo can show through
   // behind it) and only gets a solid background once content scrolls underneath it.
   // Pages can carry their own sidebar colour (per their design): Reminders is purple, the rest teal.
-  const violet = pathname.startsWith('/reminders') || pathname.startsWith('/calendar') || pathname.startsWith('/households') || pathname.startsWith('/lists');
+  const violet = pathname.startsWith('/reminders') || pathname.startsWith('/calendar') || pathname.startsWith('/households') || pathname.startsWith('/lists') || pathname.startsWith('/inventory');
   // Households keeps the purple sidebar but its Get help button runs pink-to-orange like Calendar's.
-  const helpWarm = pathname.startsWith('/calendar') || pathname.startsWith('/households') || pathname.startsWith('/lists');
+  const helpWarm = pathname.startsWith('/calendar') || pathname.startsWith('/households') || pathname.startsWith('/lists') || pathname.startsWith('/inventory');
   // Calendar's design uses warmer accents (purple-to-orange pill, orange/pink leaves).
   const warm = pathname.startsWith('/calendar');
   const [scrolled, setScrolled] = useState(false);

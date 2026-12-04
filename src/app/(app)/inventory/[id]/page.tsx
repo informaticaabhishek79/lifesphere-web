@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useParams, useRouter } from 'next/navigation';
 import { useState } from 'react';
-import { CalendarClock, Hammer, Pencil, Plus, Trash2, Wrench } from 'lucide-react';
+import { Archive, ArchiveRestore, CalendarClock, Hammer, Pencil, Plus, Trash2, Wrench } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/hooks';
 import { todayIso } from '@/lib/format';
@@ -45,7 +45,7 @@ export default function InventoryItemPage() {
       <PageHeader
         back={{ href: '/inventory', label: t('nav.inventory') }}
         title={item.name}
-        description={[t(`inventory.cat.${item.category}`), item.brand, item.model].filter(Boolean).join(' · ')}
+        description={[t(`inventory.cat.${item.category}`), item.brand, item.model, item.archivedAt ? t('inventory.archivedTag') : null].filter(Boolean).join(' · ')}
         actions={
           <>
             <ButtonLink href={`/services?category=&q=${encodeURIComponent(item.name)}`} variant="secondary" icon={<Hammer className="size-4" />}>
@@ -165,7 +165,17 @@ export default function InventoryItemPage() {
           </Card>
         )}
 
-        <div className="flex justify-end">
+        <div className="flex flex-wrap justify-end gap-2">
+          <Button
+            variant="ghost"
+            icon={item.archivedAt ? <ArchiveRestore className="size-4" /> : <Archive className="size-4" />}
+            onClick={async () => {
+              await api.patch(`/v1/inventory/${id}`, { archived: !item.archivedAt });
+              refresh();
+            }}
+          >
+            {item.archivedAt ? t('inventory.restore') : t('inventory.archive')}
+          </Button>
           <Button
             variant="ghost"
             className="text-danger"
