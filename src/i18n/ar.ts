@@ -507,6 +507,12 @@ export const ar: DeepPartial<Messages> = {
   },
   reminders: {
     intro: 'تُرسل التذكيرات عبر القنوات التي تختارها، مع احترام ساعات الهدوء.',
+    dialogNew: 'تذكير جديد',
+    dialogEdit: 'تعديل التذكير',
+    dialogSubtitle: 'اضبط تذكيرًا حتى لا يفوتك ما يهمّك.',
+    titlePlaceholder: 'مثل: دواء، اجتماع، دفع فاتورة الكهرباء',
+    sendByHint: 'اختر كيف تريد استلام هذا التذكير.',
+    saveReminder: 'حفظ التذكير',
     heroSubtitle: 'تذكيرات لطيفة بما يهمّك.',
     emptyTitle: 'لا توجد تذكيرات مجدولة',
     emptyBody: 'أنشئ تذكيرًا ودع LifeSphere يساعدك على المتابعة.',

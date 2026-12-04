@@ -507,6 +507,12 @@ export const fr: DeepPartial<Messages> = {
   },
   reminders: {
     intro: 'Les rappels sont envoyés par les canaux de votre choix, en respectant vos heures calmes.',
+    dialogNew: 'Nouveau rappel',
+    dialogEdit: 'Modifier le rappel',
+    dialogSubtitle: 'Programmez un rappel pour ne jamais rien oublier d’important.',
+    titlePlaceholder: 'ex. Médicament, Réunion, Payer l’électricité',
+    sendByHint: 'Choisissez comment recevoir ce rappel.',
+    saveReminder: 'Enregistrer le rappel',
     heroSubtitle: 'De petits rappels pour ce qui compte.',
     emptyTitle: 'Aucun rappel programmé',
     emptyBody: 'Créez un rappel et LifeSphere vous aidera à rester sur la bonne voie.',

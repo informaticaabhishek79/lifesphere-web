@@ -507,6 +507,12 @@ export const hi: DeepPartial<Messages> = {
   },
   reminders: {
     intro: 'रिमाइंडर आपके चुने तरीक़ों से भेजे जाते हैं, आपके शांत समय का ध्यान रखते हुए।',
+    dialogNew: 'नया रिमाइंडर',
+    dialogEdit: 'रिमाइंडर बदलें',
+    dialogSubtitle: 'रिमाइंडर लगाइए ताकि कोई ज़रूरी बात न छूटे।',
+    titlePlaceholder: 'जैसे दवा, मीटिंग, बिजली बिल भरना',
+    sendByHint: 'चुनें कि यह रिमाइंडर आपको कैसे मिले।',
+    saveReminder: 'रिमाइंडर सहेजें',
     heroSubtitle: 'ज़रूरी बातों के लिए हल्की-सी याद।',
     emptyTitle: 'कोई रिमाइंडर तय नहीं',
     emptyBody: 'एक रिमाइंडर बनाइए और LifeSphere आपको समय पर याद दिलाएगा।',
