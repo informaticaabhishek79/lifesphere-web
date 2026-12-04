@@ -5,7 +5,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { parsePhoneNumberFromString, type CountryCode } from 'libphonenumber-js/min';
-import { ArrowLeft, Check, HeartHandshake, HeartPulse, LayoutGrid, MessageCircle, Pill, Plus, Trash2, UserPlus } from 'lucide-react';
+import { ArrowLeft, Bell, CalendarCheck, CalendarDays, Check, HeartHandshake, HeartPulse, Info, LayoutGrid, LifeBuoy, Loader2, Mail, MapPin, MessageCircle, MessageCircleMore, PhoneCall, Pill, Plus, ShieldCheck, Smartphone, Trash2, UserPlus, UserRound, UsersRound } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import { CoupleArt } from '@/components/care-art';
 import { api } from '@/lib/api';
 import { useContacts } from '@/lib/data';
 import { useSession } from '@/lib/session';
@@ -79,6 +81,77 @@ function Choice({ icon, title, body, onClick, testId }: { icon: React.ReactNode;
         <span className="mt-0.5 block text-sm text-ink-2">{body}</span>
       </span>
     </button>
+  );
+}
+
+const invLabel = 'mb-1.5 block text-[0.88rem] font-bold text-[#2a1454]';
+const invBox = 'flex h-11 items-center rounded-xl border border-[#d6c4f1] bg-[#fbf8ff] shadow-[0_2px_8px_-4px_rgb(110_60_180/0.22)] focus-within:border-[#a77bea] focus-within:ring-3 focus-within:ring-[#a77bea]/20';
+const invInput = 'h-full min-w-0 flex-1 bg-transparent px-3 text-[0.95rem] text-ink !outline-none placeholder:text-[#8e83a8] focus:outline-none focus-visible:!outline-none';
+const inviteCta = 'inline-flex h-[3.1rem] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#e81ca8] via-[#f2456a] to-[#fb8a24] px-7 text-[1rem] font-bold text-white shadow-[0_12px_24px_-12px_rgb(232_28_168/0.85)] transition hover:brightness-95';
+const ASK_ICON: Record<string, LucideIcon> = {
+  'checkins.view': CalendarCheck,
+  'checkins.alerts': Bell,
+  'help.alerts': LifeBuoy,
+  'help.location': MapPin,
+  'calendar.view': CalendarDays,
+};
+
+/** The "Add Family Member" screen: lavender page, back button, couple art, privacy note. */
+function InviteShell({ children, onBack, progress }: { children: React.ReactNode; onBack: () => void; progress?: [number, number] }) {
+  const { t } = useI18n();
+  return (
+    <div className="mx-auto max-w-[54rem] rise">
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 bg-gradient-to-br from-[#f2e9fc] via-[#f7f0fc] to-[#f3e8fb]">
+        <div className="absolute -top-20 right-[18%] h-[18rem] w-[30rem] rounded-full bg-[radial-gradient(ellipse,rgb(252_206_228/0.8),transparent_70%)]" />
+      </div>
+      <div className="relative mb-4 sm:min-h-[10.5rem] sm:pt-6">
+        <CoupleArt className="pointer-events-none absolute right-6 bottom-0 hidden h-[11.5rem] w-auto sm:block" />
+        <div className="relative flex items-center gap-4 sm:pe-[22rem]">
+          <button type="button" onClick={onBack} aria-label={t('common.back')} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white text-[#2a1454] shadow-[0_6px_16px_-8px_rgb(70_35_120/0.45)] hover:bg-[#fbf8ff]">
+            <ArrowLeft className="flip-rtl size-5" strokeWidth={2.2} />
+          </button>
+          <div className="min-w-0">
+            <h1 className="text-[1.85rem] leading-tight font-extrabold tracking-tight text-[#3a0ca3] sm:text-[2.1rem]">{t('care.invite.pageTitle')}</h1>
+            <p className="mt-1 text-[0.95rem] leading-snug text-[#2f2547]">{t('care.invite.pageSubtitle')}</p>
+          </div>
+        </div>
+        <div className="ms-16 mt-2 flex items-center gap-3">
+          <svg aria-hidden viewBox="0 0 180 12" className="h-3 w-36 text-[#f4c21a]">
+            <path d="M3 9C50 2 120 2 177 7" stroke="currentColor" strokeWidth="4.5" fill="none" strokeLinecap="round" />
+          </svg>
+          {progress && (
+            <span className="flex items-center gap-1.5" aria-label={t('care.setup.progress', { n: progress[0], total: progress[1] })}>
+              {Array.from({ length: progress[1] }, (_, i) => (
+                <span key={i} className={cx('h-1.5 rounded-full', i < progress[0] ? 'w-6 bg-[#7c3aed]' : 'w-3 bg-[#d8c9ef]')} />
+              ))}
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="mb-3.5 flex items-center gap-2.5 rounded-xl bg-[#e3ecfb]/90 px-4 py-2.5 text-[0.85rem] text-[#2b3a66]">
+        <Info className="size-4 shrink-0 text-[#2f6fd1]" />
+        {t('care.invite.info')}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function InviteSection({ id, n, Icon, title, body, children }: { id?: string; n: number; Icon: LucideIcon; title: string; body: string; children: React.ReactNode }) {
+  return (
+    <section id={id} className="grid gap-4 rounded-[1.3rem] border border-white bg-white/85 p-4 shadow-[0_10px_30px_-20px_rgb(70_35_120/0.4)] sm:grid-cols-[19.5rem_1fr] sm:p-5">
+      <div className="flex items-start gap-3">
+        <span className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#c4a6f7] to-[#9b6ef0] text-sm font-bold text-white">{n}</span>
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#f4ecfe] to-[#fbe6f2] text-[#b02fd1]">
+          <Icon className="size-6" strokeWidth={1.8} />
+        </span>
+        <div className="min-w-0">
+          <h2 className="text-[1rem] leading-tight font-extrabold text-[#2a1454]">{title}</h2>
+          <p className="mt-0.5 text-[0.8rem] leading-snug text-[#4e4566]">{body}</p>
+        </div>
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
   );
 }
 
@@ -201,79 +274,188 @@ function GetStarted() {
   }
 
   if (step === 'invite') {
+    const sendInvite = () =>
+      run(async () => {
+        if (me.preferences.homeMode !== 'caregiver' && me.preferences.homeMode !== 'cared_for') await setMode('caregiver');
+        const r = await api.post<ContactInvitation>('/v1/contacts/invitations', { ...inviteTarget, label: label.trim() || undefined, message: message.trim() || undefined, requestedScopes: ask });
+        qc.invalidateQueries({ queryKey: ['me'] });
+        qc.invalidateQueries({ queryKey: ['care'] });
+        setLink(r.inviteLink ?? null);
+        if (!r.inviteLink) go('alerts');
+      });
+    const leave = only ? () => router.back() : () => go('who');
     return (
-      <StepShell title={t('care.invite.title')} intro={t('care.invite.intro')} onBack={only ? undefined : back('who')} progress={progress}>
+      <InviteShell onBack={leave} progress={progress}>
         {link ? (
-          <>
+          <div className="mx-auto max-w-xl space-y-4 rounded-[1.4rem] border border-white bg-white/90 p-5 shadow-[0_10px_30px_-20px_rgb(70_35_120/0.4)]">
             <InviteLinkNotice link={link} title={t('care.invite.sent', { name: who })} />
             <a
               href={`https://wa.me/?text=${encodeURIComponent(`${message}\n${link}`)}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 font-semibold text-white hover:brightness-95"
+              className="inline-flex h-13 w-full items-center justify-center gap-2 rounded-full bg-[#25D366] px-5 font-semibold text-white hover:brightness-95"
             >
               <MessageCircle className="size-5" /> {t('care.invite.whatsapp')}
             </a>
-            <Button size="lg" className="w-full" onClick={() => (only ? finish() : go('alerts'))}>
+            <button type="button" onClick={() => (only ? finish() : go('alerts'))} className={cx(inviteCta, 'w-full')}>
               {t('common.next')}
-            </Button>
-          </>
+            </button>
+          </div>
         ) : (
-          <>
-            <div>
-              <Input label={t('care.invite.labelLabel')} hint={t('care.invite.labelHint')} value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} />
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {suggestions.map((s) => (
-                  <button key={s} type="button" onClick={() => setLabel(s)} className={cx('rounded-full border px-3 py-1 text-sm font-medium', label === s ? 'border-brand bg-brand-soft text-brand' : 'border-line hover:bg-surface-2')}>
-                    {s}
+          <form
+            className="space-y-3.5"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (busy) return;
+              if (!label.trim()) return document.getElementById('inv-label')?.focus();
+              if (!inviteTarget) return (document.querySelector(inviteBy === 'phone' ? '#inv-contact input[type=tel]' : '#inv-email') as HTMLElement | null)?.focus();
+              if (ask.length > 0) sendInvite();
+            }}
+          >
+            <InviteSection n={1} Icon={UsersRound} title={t('care.invite.s1Title')} body={t('care.invite.s1Body')}>
+              <label htmlFor="inv-label" className={invLabel}>
+                {t('care.invite.labelLabel')} <span className="text-[#e11d48]">*</span>
+              </label>
+              <div className={invBox}>
+                <UserRound className="ms-3 size-5 shrink-0 text-[#6d28d9]" strokeWidth={1.9} />
+                <input id="inv-label" required value={label} onChange={(e) => setLabel(e.target.value)} maxLength={40} placeholder={t('care.invite.labelPlaceholder')} className={invInput} />
+              </div>
+              <div className="mt-2.5 text-[0.8rem] font-semibold text-[#2a1454]">{t('care.invite.quickPicks')}</div>
+              <div className="mt-1.5 flex flex-wrap gap-2">
+                {[...suggestions, t('care.invite.other')].map((s, i) => {
+                  const isOther = i === suggestions.length;
+                  const on = isOther ? false : label === s;
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => {
+                        if (isOther) {
+                          setLabel('');
+                          document.getElementById('inv-label')?.focus();
+                        } else setLabel(s);
+                      }}
+                      className={cx('rounded-full px-4 py-1.5 text-[0.85rem] font-semibold shadow-[0_2px_8px_-4px_rgb(110_60_180/0.35)] transition', on ? 'bg-[#7c3aed] text-white' : 'bg-[#f1ebfb] text-[#2a1454] hover:bg-[#e8defa]')}
+                    >
+                      {s}
+                    </button>
+                  );
+                })}
+              </div>
+            </InviteSection>
+
+            <InviteSection id="inv-contact" n={2} Icon={PhoneCall} title={t('care.invite.s2Title')} body={t('care.invite.s2Body')}>
+              <div className="mb-3 grid max-w-[22rem] grid-cols-2 gap-2.5" role="radiogroup">
+                {(
+                  [
+                    ['phone', Smartphone, t('care.invite.byPhone')],
+                    ['email', Mail, t('care.invite.byEmail')],
+                  ] as const
+                ).map(([v, I, lbl]) => (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={inviteBy === v}
+                    onClick={() => setInviteBy(v)}
+                    className={cx('inline-flex h-10 items-center justify-center gap-2 rounded-full border text-[0.88rem] font-semibold transition', inviteBy === v ? 'border-[#b794f4] bg-[#efe5fd] text-[#2a1454] shadow-[0_2px_10px_-4px_rgb(124_58_237/0.5)]' : 'border-[#e5dcf3] bg-[#f6f2fb] text-[#4e4566] hover:bg-[#efe8fa]')}
+                  >
+                    <I className="size-4" /> {lbl}
                   </button>
                 ))}
               </div>
-            </div>
-            <Segmented
-              value={inviteBy}
-              onChange={setInviteBy}
-              options={[
-                { value: 'phone', label: t('care.invite.byPhone') },
-                { value: 'email', label: t('care.invite.byEmail') },
-              ]}
-            />
-            {inviteBy === 'phone' ? (
-              <PhoneInput label={t('care.invite.phoneLabel', { name: who })} hint={t('care.invite.phoneHint')} value={phone} onChange={setPhone} country={country} onCountryChange={setCountry} required />
-            ) : (
-              <Input label={t('care.invite.emailLabel', { name: who })} hint={t('care.invite.emailHint')} type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} required />
-            )}
-            <CheckboxGroup
-              label={t('care.invite.askLabel', { name: who })}
-              hint={t('care.invite.askHint')}
-              value={ask}
-              onChange={setAsk}
-              options={ASK_ALL.map((s) => ({ value: s, label: t(`care.ask.${s.replace('.', '_')}`) }))}
-            />
-            <Input label={t('care.invite.messageLabel')} value={message} onChange={(e) => setMessage(e.target.value)} maxLength={300} />
+              {inviteBy === 'phone' ? (
+                <div className="[&_input]:h-11 [&_input]:rounded-xl [&_input]:border-[#d6c4f1] [&_input]:text-[0.98rem] [&_label]:text-[0.88rem] [&_label]:font-bold [&_label]:text-[#2a1454] [&>div>div>div:first-child]:h-11 [&>div>div>div:first-child]:rounded-xl [&>div>div>div:first-child]:border-[#d6c4f1]">
+                  <PhoneInput
+                    label={
+                      <>
+                        {t('care.invite.theirPhone')} <span className="text-[#e11d48]">*</span>
+                      </>
+                    }
+                    value={phone}
+                    onChange={setPhone}
+                    country={country}
+                    onCountryChange={setCountry}
+                    required
+                  />
+                </div>
+              ) : (
+                <>
+                  <label htmlFor="inv-email" className={invLabel}>
+                    {t('care.invite.theirEmail')} <span className="text-[#e11d48]">*</span>
+                  </label>
+                  <div className={invBox}>
+                    <Mail className="ms-3 size-5 shrink-0 text-[#6d28d9]" strokeWidth={1.9} />
+                    <input id="inv-email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} required className={invInput} />
+                  </div>
+                </>
+              )}
+              <p className="mt-2 flex items-center gap-1.5 text-[0.8rem] text-[#4e4566]">
+                <Info className="size-4 shrink-0" />
+                {inviteBy === 'phone' ? t('care.invite.phoneHint') : t('care.invite.emailHint')}
+              </p>
+            </InviteSection>
+
+            <InviteSection n={3} Icon={ShieldCheck} title={t('care.invite.s3Title')} body={t('care.invite.s3Body')}>
+              <ul className="space-y-2.5">
+                {ASK_ALL.map((sc) => {
+                  const k = sc.replace('.', '_');
+                  const I = ASK_ICON[sc];
+                  const on = ask.includes(sc);
+                  return (
+                    <li key={sc}>
+                      <label className="flex cursor-pointer items-start gap-3">
+                        <span className="relative mt-1 flex size-5 shrink-0 items-center justify-center">
+                          <input
+                            type="checkbox"
+                            checked={on}
+                            onChange={() => setAsk(on ? ask.filter((x) => x !== sc) : [...ask, sc])}
+                            className="peer absolute inset-0 cursor-pointer appearance-none rounded-md border-2 border-[#b9a3e0] bg-white checked:border-[#7c3aed] checked:bg-[#7c3aed] focus-visible:ring-3 focus-visible:ring-[#a77bea]/30 focus-visible:outline-none"
+                          />
+                          <Check className="pointer-events-none relative size-3.5 text-white opacity-0 peer-checked:opacity-100" strokeWidth={3.2} />
+                        </span>
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#f1e9fc] text-[#7c3aed]">
+                          <I className="size-[1.1rem]" strokeWidth={1.9} />
+                        </span>
+                        <span className="min-w-0">
+                          <span className="block text-[0.88rem] font-bold text-[#2a1454]">{t(`care.ask.${k}`)}</span>
+                          <span className="block text-[0.78rem] text-[#5b5274]">{t(`care.askDesc.${k}`)}</span>
+                        </span>
+                      </label>
+                    </li>
+                  );
+                })}
+              </ul>
+            </InviteSection>
+
+            <InviteSection n={4} Icon={MessageCircleMore} title={t('care.invite.s4Title')} body={t('care.invite.s4Body')}>
+              <label htmlFor="inv-msg" className="sr-only">
+                {t('care.invite.messageLabel')}
+              </label>
+              <textarea
+                id="inv-msg"
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                maxLength={300}
+                rows={3}
+                className="w-full resize-none rounded-xl border border-[#d6c4f1] bg-[#fbf8ff] px-3.5 py-2.5 text-[0.92rem] text-ink shadow-[0_2px_8px_-4px_rgb(110_60_180/0.22)] focus:border-[#a77bea] focus:ring-3 focus:ring-[#a77bea]/20 focus:outline-none"
+              />
+              <div className="mt-0.5 text-end text-[0.75rem] text-[#6b6185] tabular-nums">{message.length} / 300</div>
+            </InviteSection>
+
             <ErrorNotice error={error} />
-            <Button
-              size="lg"
-              className="w-full"
-              icon={<UserPlus className="size-5" />}
-              loading={busy}
-              disabled={!inviteTarget || ask.length === 0}
-              onClick={() =>
-                run(async () => {
-                  if (me.preferences.homeMode !== 'caregiver' && me.preferences.homeMode !== 'cared_for') await setMode('caregiver');
-                  const r = await api.post<ContactInvitation>('/v1/contacts/invitations', { ...inviteTarget, label: label.trim() || undefined, message: message.trim() || undefined, requestedScopes: ask });
-                  qc.invalidateQueries({ queryKey: ['me'] });
-                  qc.invalidateQueries({ queryKey: ['care'] });
-                  setLink(r.inviteLink ?? null);
-                  if (!r.inviteLink) go('alerts');
-                })
-              }
-            >
-              {t('care.invite.send')}
-            </Button>
-          </>
+            <div className="flex flex-wrap justify-end gap-3 pt-2">
+              <button type="button" onClick={leave} className="inline-flex h-[3.1rem] min-w-[8.5rem] flex-1 items-center justify-center rounded-full border-2 border-[#dcc8f5] bg-white/80 px-7 text-[1rem] font-extrabold text-[#5b21b6] hover:bg-white sm:flex-none">
+                {t('common.cancel')}
+              </button>
+              <button type="submit" disabled={busy || ask.length === 0} className={cx(inviteCta, 'flex-1 sm:flex-none', ask.length === 0 && 'cursor-not-allowed opacity-60', busy && 'cursor-wait opacity-80')}>
+                {busy ? <Loader2 className="size-5 animate-spin" /> : <UserPlus className="size-5" />}
+                {t('care.invite.send')}
+              </button>
+            </div>
+          </form>
         )}
-      </StepShell>
+      </InviteShell>
     );
   }
 
