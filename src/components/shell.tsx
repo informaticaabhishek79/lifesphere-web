@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, Handshake, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PiggyBank, Receipt, Search, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
+import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, Handshake, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PartyPopper, PiggyBank, Plane, Receipt, Search, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { Feature } from '@/lib/types';
@@ -65,7 +65,13 @@ function useNav() {
     // kept structurally separate from FamilyCare's care-circle data and permissions.
     {
       title: t('nav.sectionDiscover'),
-      items: me.preferences.socialEnabled ? [{ href: '/discover', label: t('nav.discover'), icon: Compass }] : [],
+      items: me.preferences.socialEnabled
+        ? [
+            { href: '/discover', label: t('nav.discover'), icon: Compass },
+            { href: '/experiences', label: t('nav.experiences'), icon: Plane },
+            { href: '/events', label: t('nav.events'), icon: PartyPopper },
+          ]
+        : [],
     },
     // LifeCompanions (friendship/activity matching) is a separate, deliberate opt-in from
     // Discover above — a materially higher-risk, stranger-messaging surface, so it gets its own
