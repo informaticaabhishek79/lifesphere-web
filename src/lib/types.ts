@@ -452,6 +452,7 @@ export interface InventoryItem {
   purchaseDate: Day | null;
   warrantyExpiresOn: Day | null;
   notes: string | null;
+  archivedAt?: ISO | null;
   createdAt: ISO;
   nextDueOn?: Day | null;
 }
