@@ -351,6 +351,8 @@ export interface CalendarEvent {
   allDay: boolean;
   locationText: string | null;
   recurrenceRule: string | null;
+  /** Person-chosen display colour (#rrggbb); null = coloured by kind. */
+  color?: string | null;
   visibility: Visibility;
   visitForUserId: ID | null;
   cancelledAt: ISO | null;

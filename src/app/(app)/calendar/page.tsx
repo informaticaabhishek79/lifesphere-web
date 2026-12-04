@@ -1,21 +1,25 @@
 'use client';
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { AlignLeft, CalendarCheck, CalendarDays, ChevronDown, ChevronLeft, ChevronRight, Clock, Footprints, LayoutGrid, MapPin, Plus, Repeat, ShoppingBag, Sparkles, Stethoscope, Users } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { AlignLeft, Bell, CalendarCheck, CalendarDays, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Clock, FileText, Footprints, HeartHandshake, Home, Info, LayoutGrid, Loader2, MapPin, Pencil, Plus, Repeat, ShoppingBag, Sparkles, Stethoscope, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAction } from '@/lib/hooks';
 import { useHouseholds, usePeople } from '@/lib/data';
 import { isoToLocalInput, localInputToIso } from '@/lib/format';
 import { useSession } from '@/lib/session';
 import type { CalendarEvent, EventKind, Visibility } from '@/lib/types';
-import { useI18n } from '@/i18n';
+import { formatTag, useI18n } from '@/i18n';
+import { OptionSelect } from '@/components/new-task-dialog';
 import { Badge, Button, cx, ErrorNotice, KeyValue, LoadingBlock } from '@/components/ui';
-import { Checkbox, CheckboxGroup, Input, Select, Textarea } from '@/components/form';
-import { Dialog, FormDialog, useConfirm } from '@/components/dialog';
+import { CheckboxGroup } from '@/components/form';
+import { Dialog, useConfirm } from '@/components/dialog';
 import { StatusBadge } from '@/components/status';
 
 const KINDS: EventKind[] = ['appointment', 'visit', 'errand', 'activity', 'other'];
+/** Colour choices in the New Event dialog (purple first, as in the design). */
+const EVENT_COLORS = ['#8b5cf6', '#f48fb1', '#f7913d', '#fcd34d', '#7ed67a', '#60a5fa'];
+
 interface EventForm {
   title: string;
   kind: EventKind;
@@ -30,6 +34,8 @@ interface EventForm {
   attendeeUserIds: string[];
   visitForUserId: string;
   reminderMinutesBefore: string;
+  /** #rrggbb or '' (colour by kind). */
+  color: string;
 }
 
 const blank = (start?: Date): EventForm => {
@@ -48,6 +54,7 @@ const blank = (start?: Date): EventForm => {
     attendeeUserIds: [],
     visitForUserId: '',
     reminderMinutesBefore: '',
+    color: EVENT_COLORS[0],
   };
 };
 
@@ -70,6 +77,14 @@ const KIND_STYLE: Record<EventKind, { pill: string; tile: string; Icon: typeof C
   activity: { pill: 'bg-[#dcf0fb] text-[#16679f]', tile: 'from-[#ebf7fd] to-[#d3ebf8] text-[#16679f]', Icon: Footprints },
   other: { pill: 'bg-[#fdead3] text-[#b5500b]', tile: 'from-[#fff5e9] to-[#fde2c2] text-[#b5500b]', Icon: Sparkles },
 };
+
+/** Inline style for an event that has its own colour: a soft tint of it, with darker text. */
+function tint(c?: string | null, gradient = false): React.CSSProperties | undefined {
+  if (!c || !/^#[0-9a-f]{6}$/i.test(c)) return undefined;
+  const n = parseInt(c.slice(1), 16);
+  const dark = `rgb(${Math.round(((n >> 16) & 255) * 0.48)} ${Math.round(((n >> 8) & 255) * 0.48)} ${Math.round((n & 255) * 0.48)})`;
+  return { background: gradient ? `linear-gradient(135deg, ${c}1f, ${c}45)` : `${c}33`, color: dark };
+}
 
 type View = 'month' | 'week' | 'day' | 'agenda';
 const VIEWS: { value: View; Icon: typeof CalendarDays }[] = [
@@ -165,6 +180,7 @@ export default function CalendarPage() {
         role="button"
         tabIndex={0}
         title={`${timeOf(ev)} · ${ev.title}`}
+        style={tint(ev.color)}
         onClick={(x) => {
           x.stopPropagation();
           setSelected(ev);
@@ -355,7 +371,7 @@ export default function CalendarPage() {
                   return (
                     <li key={`${ev.id}-${ev.occurrenceStart}`} className="flex items-stretch gap-4">
                       <div className="w-20 shrink-0 pt-3 text-end text-[0.9rem] font-bold text-[#3b2a63] sm:w-24">{timeOf(ev)}</div>
-                      <button type="button" onClick={() => setSelected(ev)} className={cx('flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-gradient-to-br px-4 py-3 text-start shadow-[0_6px_18px_-12px_rgb(60_30_100/0.4)]', k.tile)}>
+                      <button type="button" onClick={() => setSelected(ev)} style={tint(ev.color, true)} className={cx('flex min-w-0 flex-1 items-center gap-3 rounded-2xl bg-gradient-to-br px-4 py-3 text-start shadow-[0_6px_18px_-12px_rgb(60_30_100/0.4)]', k.tile)}>
                         <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/70">
                           <k.Icon className="size-5" strokeWidth={2} />
                         </span>
@@ -402,7 +418,7 @@ export default function CalendarPage() {
                 return (
                   <li key={`${ev.id}-${ev.occurrenceStart}`}>
                     <button type="button" onClick={() => setSelected(ev)} className="flex w-full items-center gap-4 rounded-2xl border border-white bg-surface/90 px-4 py-3.5 text-start shadow-[0_8px_24px_-16px_rgb(60_30_100/0.4)] transition hover:shadow-[0_12px_28px_-16px_rgb(60_30_100/0.5)]">
-                      <div className={cx('flex w-[4.25rem] shrink-0 flex-col items-center rounded-2xl bg-gradient-to-br py-2', k.tile)}>
+                      <div style={tint(ev.color, true)} className={cx('flex w-[4.25rem] shrink-0 flex-col items-center rounded-2xl bg-gradient-to-br py-2', k.tile)}>
                         <span className="text-[0.7rem] font-bold tracking-wide uppercase">{fmt.date(st, { weekday: 'short' })}</span>
                         <span className="font-display text-[1.6rem] leading-none font-bold">{fmt.date(st, { day: 'numeric' })}</span>
                         <span className="text-[0.68rem] font-semibold">{fmt.date(st, { month: 'short' })}</span>
@@ -422,7 +438,7 @@ export default function CalendarPage() {
                           )}
                         </div>
                       </div>
-                      <span className={cx('hidden items-center gap-1.5 rounded-lg px-2.5 py-1 text-[0.75rem] font-semibold sm:inline-flex', k.pill)}>
+                      <span style={tint(ev.color)} className={cx('hidden items-center gap-1.5 rounded-lg px-2.5 py-1 text-[0.75rem] font-semibold sm:inline-flex', k.pill)}>
                         <k.Icon className="size-3.5" strokeWidth={2.2} />
                         {e('eventKind', ev.kind)}
                       </span>
@@ -457,6 +473,7 @@ export default function CalendarPage() {
               attendeeUserIds: (ev.attendees ?? []).map((a) => a.userId),
               visitForUserId: ev.visitForUserId ?? '',
               reminderMinutesBefore: '',
+              color: ev.color ?? '',
             });
           }}
           onChanged={refresh}
@@ -586,90 +603,383 @@ function EventFormDialog({ form, setForm, editingId, onClose, onSaved }: { form:
   const { t, e } = useI18n();
   const households = useHouseholds();
   const { others, people } = usePeople();
+  const ids = useId();
+  const ref = useRef<HTMLDialogElement>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [more, setMore] = useState(false);
   const set = <K extends keyof EventForm>(k: K, v: EventForm[K]) => setForm({ ...form, [k]: v });
+  useEffect(() => {
+    if (ref.current && !ref.current.open) ref.current.showModal();
+  }, []);
+  const colorNames = t('calendar.colorNames').split(',');
+  const disabled = !form.title.trim() || !form.startsAt;
+
+  const submit = async (ev?: React.FormEvent) => {
+    ev?.preventDefault();
+    if (disabled || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const body = {
+        title: form.title.trim(),
+        kind: form.kind,
+        startsAt: localInputToIso(form.startsAt),
+        endsAt: localInputToIso(form.endsAt),
+        allDay: form.allDay,
+        locationText: form.locationText.trim() || undefined,
+        description: form.description.trim() || undefined,
+        recurrenceRule: form.repeat || undefined,
+        householdId: form.householdId || undefined,
+        visibility: form.visibility,
+        attendeeUserIds: form.attendeeUserIds,
+        visitForUserId: form.kind === 'visit' && form.visitForUserId ? form.visitForUserId : undefined,
+        reminderMinutesBefore: form.reminderMinutesBefore ? Number(form.reminderMinutesBefore) : undefined,
+        // On edit, an unselected colour is sent as null so it clears; on create it is just left out.
+        color: form.color || (editingId ? null : undefined),
+      };
+      if (editingId) await api.patch(`/v1/calendar/events/${editingId}`, body);
+      else await api.post('/v1/calendar/events', body);
+      onSaved();
+      onClose();
+    } catch (err) {
+      setError(err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const repeatOptions = [
+    { value: '', label: t('tasks.repeatNone') },
+    { value: 'FREQ=DAILY', label: t('tasks.repeatDaily') },
+    { value: 'FREQ=WEEKLY', label: t('tasks.repeatWeekly') },
+    { value: 'FREQ=MONTHLY', label: t('tasks.repeatMonthly') },
+    ...(form.repeat && !['FREQ=DAILY', 'FREQ=WEEKLY', 'FREQ=MONTHLY'].includes(form.repeat) ? [{ value: form.repeat, label: form.repeat }] : []),
+  ];
+
   return (
-    <FormDialog
-      open
+    <dialog
+      ref={ref}
+      aria-labelledby={`${ids}-title`}
       onClose={onClose}
-      title={editingId ? t('calendar.edit') : t('calendar.new')}
-      disabled={!form.title.trim() || !form.startsAt}
-      onSubmit={async () => {
-        const body = {
-          title: form.title.trim(),
-          kind: form.kind,
-          startsAt: localInputToIso(form.startsAt),
-          endsAt: localInputToIso(form.endsAt),
-          allDay: form.allDay,
-          locationText: form.locationText.trim() || undefined,
-          description: form.description.trim() || undefined,
-          recurrenceRule: form.repeat || undefined,
-          householdId: form.householdId || undefined,
-          visibility: form.visibility,
-          attendeeUserIds: form.attendeeUserIds,
-          visitForUserId: form.kind === 'visit' && form.visitForUserId ? form.visitForUserId : undefined,
-          reminderMinutesBefore: form.reminderMinutesBefore ? Number(form.reminderMinutesBefore) : undefined,
-        };
-        if (editingId) await api.patch(`/v1/calendar/events/${editingId}`, body);
-        else await api.post('/v1/calendar/events', body);
-        onSaved();
+      onCancel={(ev) => {
+        ev.preventDefault();
+        onClose();
       }}
+      onClick={(ev) => {
+        if (ev.target === ref.current) onClose();
+      }}
+      className="m-auto w-[calc(100%-1.5rem)] max-w-[44rem] rounded-[1.75rem] border border-white bg-transparent p-0 text-ink shadow-[0_30px_80px_-24px_rgb(70_35_110/0.45)] backdrop:bg-[#251a36]/40"
     >
-      <Input label={t('common.title')} value={form.title} onChange={(ev) => set('title', ev.target.value)} autoFocus maxLength={200} />
-      <Select label={t('common.type')} value={form.kind} onChange={(ev) => set('kind', ev.target.value as EventKind)} options={KINDS.map((k) => ({ value: k, label: e('eventKind', k) }))} />
-      <div className="grid gap-4 sm:grid-cols-2">
-        <Input type="datetime-local" label={t('calendar.starts')} value={form.startsAt} onChange={(ev) => set('startsAt', ev.target.value)} />
-        <Input type="datetime-local" label={t('calendar.ends')} optional value={form.endsAt} onChange={(ev) => set('endsAt', ev.target.value)} />
+      <form onSubmit={submit} className="relative flex max-h-[92vh] flex-col overflow-hidden rounded-[1.75rem] bg-gradient-to-b from-[#fbf8ff] to-[#fdfbff]">
+        <svg aria-hidden viewBox="0 0 640 120" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-28 w-full">
+          <path d="M0 40C90 70 170 110 300 104 420 98 520 110 640 120H0Z" fill="#f3e6fa" fillOpacity="0.9" />
+          <path d="M0 70C80 92 150 118 260 120H0Z" fill="#ecdcf8" />
+        </svg>
+
+        {/* Header */}
+        <div className="relative shrink-0 overflow-hidden px-6 pt-5 pb-7 sm:px-7">
+          <div aria-hidden className="absolute inset-0 bg-gradient-to-br from-[#f6effd] via-[#fbf5ff] to-[#fdeff4]" />
+          <svg aria-hidden viewBox="0 0 640 40" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-8 w-full">
+            <path d="M0 30C150 6 330 38 470 16 560 4 610 12 640 18V40H0Z" fill="#fbf8ff" />
+          </svg>
+          <EventDialogArt className="absolute top-1 right-14 hidden h-[6.5rem] w-auto sm:block" />
+          <button type="button" onClick={onClose} aria-label={t('common.close')} className="absolute top-4 right-4 flex size-10 items-center justify-center rounded-full bg-[#efe6fb] text-[#241b33] hover:bg-[#e6dafa]">
+            <X className="size-5" strokeWidth={2.2} />
+          </button>
+          <div className="relative flex items-center gap-3.5 pe-12 sm:pe-[15rem]">
+            <span className="flex size-[3.75rem] shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#fde2ee] to-[#f1e2fd] text-[#ee3b6c] shadow-[0_8px_18px_-10px_rgb(238_59_108/0.55)]">
+              <CalendarDays className="size-8" strokeWidth={1.9} />
+            </span>
+            <div className="min-w-0">
+              <h2 id={`${ids}-title`} className="font-display text-[1.65rem] leading-tight font-bold tracking-tight text-[#1f1442]">
+                {editingId ? t('calendar.dialogEdit') : t('calendar.dialogNew')}
+              </h2>
+              <p className="mt-0.5 text-[0.88rem] leading-snug text-[#3e3556]">{t('calendar.dialogSubtitle')}</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Body */}
+        <div className="relative flex-1 space-y-3.5 overflow-y-auto px-6 pb-2 sm:px-7">
+          <div>
+            <label htmlFor={`${ids}-name`} className={labelCls}>
+              {t('calendar.eventTitle')} <span className="text-[#d92d4b]">*</span>
+            </label>
+            <div className="relative mt-1.5">
+              <Chip className="absolute start-2.5 top-1/2 -translate-y-1/2">
+                <Pencil className="size-4" strokeWidth={2} />
+              </Chip>
+              <input id={`${ids}-name`} value={form.title} onChange={(ev) => set('title', ev.target.value)} maxLength={200} autoFocus required placeholder={t('calendar.titlePlaceholder')} className={cx(fieldCls, 'h-11 ps-12 pe-4')} />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
+            <div>
+              <label htmlFor={`${ids}-kind`} className={labelCls}>
+                {t('calendar.eventType')}
+              </label>
+              <div className={cx(fieldCls, 'relative mt-1.5 flex h-11 items-center gap-2.5 ps-2.5 pe-3 focus-within:border-[#a173dc] focus-within:ring-4 focus-within:ring-[#a173dc]/15')}>
+                <Chip>
+                  <LayoutGrid className="size-4" fill="currentColor" strokeWidth={2} />
+                </Chip>
+                <span className="flex-1 truncate text-[0.9rem] text-[#1f1442]">{e('eventKind', form.kind)}</span>
+                <ChevronDown className="size-4 shrink-0 text-[#2e2640]" strokeWidth={2.4} />
+                <select id={`${ids}-kind`} value={form.kind} onChange={(ev) => set('kind', ev.target.value as EventKind)} className="absolute inset-0 cursor-pointer opacity-0">
+                  {KINDS.map((k) => (
+                    <option key={k} value={k}>
+                      {e('eventKind', k)}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+            <div>
+              <div id={`${ids}-color`} className={labelCls}>
+                {t('calendar.color')}
+              </div>
+              <div role="radiogroup" aria-labelledby={`${ids}-color`} className="mt-1.5 flex h-11 items-center gap-2.5">
+                {EVENT_COLORS.map((c, i) => {
+                  const on = form.color === c;
+                  return (
+                    <button
+                      key={c}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      aria-label={colorNames[i] ?? c}
+                      title={colorNames[i]}
+                      // Clicking the chosen colour again clears it (back to the event type's colour).
+                      onClick={() => set('color', on ? '' : c)}
+                      className={cx('flex size-8 items-center justify-center rounded-full transition', on && 'ring-[3px] ring-offset-2 ring-offset-[#fbf8ff]')}
+                      style={{ backgroundColor: c, ...(on ? { ['--tw-ring-color' as string]: `${c}88` } : {}) }}
+                    >
+                      {on && <Check className="size-[1.1rem] text-white" strokeWidth={3} />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
+            <div>
+              <div id={`${ids}-starts`} className={labelCls}>
+                {t('calendar.starts')} <span className="text-[#d92d4b]">*</span>
+              </div>
+              <DateTimeSplit labelledBy={`${ids}-starts`} value={form.startsAt} onChange={(v) => set('startsAt', v)} showTime={!form.allDay} />
+            </div>
+            <div>
+              <div id={`${ids}-ends`} className={labelCls}>
+                {t('calendar.ends')} <span className="font-normal text-[#6b6478]">({t('common.optional')})</span>
+              </div>
+              <DateTimeSplit labelledBy={`${ids}-ends`} value={form.endsAt} onChange={(v) => set('endsAt', v)} showTime={!form.allDay} />
+            </div>
+          </div>
+
+          <label className="flex w-fit cursor-pointer items-center gap-3 text-[0.9rem] text-[#1f1442]">
+            <input type="checkbox" checked={form.allDay} onChange={(ev) => set('allDay', ev.target.checked)} className="peer sr-only" />
+            <span aria-hidden className="flex size-[1.4rem] items-center justify-center rounded-md border-2 border-[#c9bcdc] bg-white peer-checked:border-[#7c3aed] peer-checked:bg-[#7c3aed] peer-focus-visible:ring-4 peer-focus-visible:ring-[#a173dc]/25">
+              {form.allDay && <Check className="size-4 text-white" strokeWidth={3} />}
+            </span>
+            {t('calendar.allDayEvent')}
+          </label>
+
+          <div>
+            <label htmlFor={`${ids}-where`} className={labelCls}>
+              {t('common.where')} <span className="font-normal text-[#6b6478]">({t('common.optional')})</span>
+            </label>
+            <div className="relative mt-1.5">
+              <Chip className="absolute start-2.5 top-1/2 -translate-y-1/2">
+                <MapPin className="size-4" strokeWidth={2} />
+              </Chip>
+              <input id={`${ids}-where`} value={form.locationText} onChange={(ev) => set('locationText', ev.target.value)} maxLength={200} placeholder={t('calendar.wherePlaceholder')} className={cx(fieldCls, 'h-11 ps-12 pe-4')} />
+            </div>
+            <p className="mt-2 flex items-start gap-2 text-[0.82rem] text-[#5a5170]">
+              <Info className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
+              {t('calendar.whereHint')}
+            </p>
+          </div>
+
+          {/* Everything else the old form had, tucked away so the dialog stays as simple as the design. */}
+          <div className={cx(more && 'rounded-3xl bg-[#f9f6fd] p-3.5 ring-1 ring-[#efe8f7]')}>
+            <button type="button" aria-expanded={more} onClick={() => setMore((m) => !m)} className="flex items-center gap-1.5 text-[0.88rem] font-semibold text-[#7a3ec6] hover:underline">
+              {more ? <ChevronUp className="size-4" strokeWidth={2.4} /> : <ChevronDown className="size-4" strokeWidth={2.4} />}
+              {t('tasks.moreOptions')}
+            </button>
+            {more && (
+              <div className="mt-2.5 space-y-2.5">
+                <div className="grid gap-2.5 sm:grid-cols-2">
+                  <OptionSelect icon={<Repeat className="size-[1.15rem]" strokeWidth={2} />} label={t('tasks.repeat')} value={form.repeat} onChange={(v) => set('repeat', v)} options={repeatOptions} />
+                  <OptionSelect
+                    icon={<Users className="size-[1.15rem]" strokeWidth={2} />}
+                    label={t('tasks.visibility')}
+                    value={form.visibility}
+                    onChange={(v) => set('visibility', v as Visibility)}
+                    options={(form.householdId ? (['household', 'shared'] as const) : (['private', 'shared'] as const)).map((v) => ({ value: v, label: e('taskVisibility', v) }))}
+                  />
+                  {!editingId && (
+                    <OptionSelect
+                      icon={<Bell className="size-[1.15rem]" strokeWidth={2} />}
+                      label={t('tasks.remindMe')}
+                      value={form.reminderMinutesBefore}
+                      onChange={(v) => set('reminderMinutesBefore', v)}
+                      options={[
+                        { value: '', label: t('tasks.noReminder') },
+                        { value: '15', label: t('tasks.minutesBefore', { n: 15 }) },
+                        { value: '60', label: t('tasks.hoursBefore', { n: 1 }) },
+                        { value: '1440', label: t('tasks.daysBefore', { n: 1 }) },
+                      ]}
+                    />
+                  )}
+                  {(households.data?.length ?? 0) > 0 && (
+                    <OptionSelect
+                      icon={<Home className="size-[1.15rem]" strokeWidth={2} />}
+                      label={t('tasks.belongsTo')}
+                      value={form.householdId}
+                      onChange={(v) => setForm({ ...form, householdId: v, visibility: v ? 'household' : 'private' })}
+                      options={[{ value: '', label: t('common.personal') }, ...(households.data ?? []).map((h) => ({ value: h.id, label: h.name }))]}
+                    />
+                  )}
+                  {form.kind === 'visit' && (
+                    <OptionSelect
+                      icon={<HeartHandshake className="size-[1.15rem]" strokeWidth={2} />}
+                      label={t('calendar.visitFor')}
+                      value={form.visitForUserId}
+                      onChange={(v) => set('visitForUserId', v)}
+                      options={[{ value: '', label: t('common.none') }, ...people.map((p) => ({ value: p.userId, label: p.displayName }))]}
+                    />
+                  )}
+                </div>
+                {form.visibility === 'shared' && <p className="px-1 text-[0.82rem] text-[#5f586c]">{t('calendar.sharedHint')}</p>}
+                <label className="flex cursor-text items-start gap-3 rounded-2xl border border-[#ebe3f6] bg-white px-3 py-2 shadow-[0_2px_8px_-4px_rgb(80_50_120/0.15)] focus-within:border-[#a173dc] focus-within:ring-4 focus-within:ring-[#a173dc]/15">
+                  <Chip>
+                    <FileText className="size-[1.1rem]" strokeWidth={2} />
+                  </Chip>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[0.85rem] font-bold text-[#1e1530]">
+                      {t('common.notes')} <span className="font-normal text-[#6b6478]">({t('common.optional')})</span>
+                    </span>
+                    <textarea value={form.description} onChange={(ev) => set('description', ev.target.value)} rows={1} className="block max-h-40 min-h-5 w-full resize-none bg-transparent text-[0.85rem] text-ink [field-sizing:content] focus:outline-none focus-visible:!outline-none" />
+                  </span>
+                </label>
+                {others.length > 0 && (
+                  <div className="rounded-2xl bg-white px-3 py-2.5">
+                    <CheckboxGroup label={t('calendar.invite')} options={others.map((p) => ({ value: p.userId, label: p.displayName }))} value={form.attendeeUserIds} onChange={(v) => set('attendeeUserIds', v)} />
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+          <ErrorNotice error={error} />
+        </div>
+
+        {/* Footer */}
+        <div className="relative flex shrink-0 justify-end gap-3 px-6 pt-5 pb-6 sm:px-7">
+          <button type="button" onClick={onClose} className="h-12 shrink-0 rounded-full border-2 border-[#d6c6f1] bg-white px-5 text-[0.95rem] font-bold text-[#4c1f8f] hover:bg-[#faf6ff] sm:px-8">
+            {t('common.cancel')}
+          </button>
+          <button
+            type="submit"
+            disabled={disabled || busy}
+            className="inline-flex h-12 items-center gap-2.5 rounded-full bg-gradient-to-r from-[#9333ea] via-[#d946a0] to-[#f8a23c] px-5 text-[0.95rem] font-bold whitespace-nowrap text-white shadow-[0_12px_24px_-12px_rgb(170_60_190/0.9)] disabled:cursor-not-allowed disabled:opacity-70 sm:px-8"
+          >
+            {busy ? <Loader2 className="size-5 animate-spin" /> : <Check className="size-5" strokeWidth={2.6} />}
+            {t('calendar.saveEvent')}
+          </button>
+        </div>
+      </form>
+    </dialog>
+  );
+}
+
+const labelCls = 'block text-[0.9rem] font-bold text-[#1f1442]';
+const fieldCls = 'w-full rounded-2xl border border-[#e2d8f1] bg-white text-[0.9rem] text-ink shadow-[0_2px_8px_-4px_rgb(80_50_120/0.18)] placeholder:text-[#7a7388] focus:border-[#a173dc] focus:ring-4 focus:ring-[#a173dc]/15 focus:outline-none';
+const pickerOverlay =
+  'peer absolute inset-0 h-full w-full cursor-pointer bg-transparent text-transparent focus:text-ink focus:ps-11 focus:outline-none [&::-webkit-calendar-picker-indicator]:absolute [&::-webkit-calendar-picker-indicator]:inset-0 [&::-webkit-calendar-picker-indicator]:h-auto [&::-webkit-calendar-picker-indicator]:w-auto [&::-webkit-calendar-picker-indicator]:cursor-pointer [&::-webkit-calendar-picker-indicator]:opacity-0';
+
+function Chip({ children, className }: { children: React.ReactNode; className?: string }) {
+  return <span className={cx('flex size-8 shrink-0 items-center justify-center rounded-full bg-[#f3ebfd] text-[#7a3ec6]', className)}>{children}</span>;
+}
+
+/** A datetime-local value edited as a date half and a time half, each with the native picker,
+ *  shown in the person's locale ("04 Dec 2026 | 05:30 PM"). */
+function DateTimeSplit({ value, onChange, showTime, labelledBy }: { value: string; onChange: (v: string) => void; showTime: boolean; labelledBy: string }) {
+  const { t, locale } = useI18n();
+  const { me } = useSession();
+  const [d = '', tm = ''] = value.split('T');
+  const tag = formatTag(locale, me.profile.country);
+  const dateText = d ? new Intl.DateTimeFormat(tag, { day: '2-digit', month: 'short', year: 'numeric' }).format(new Date(`${d}T00:00`)) : '';
+  const timeText = d && tm ? new Intl.DateTimeFormat(tag, { hour: '2-digit', minute: '2-digit' }).format(new Date(`${d}T${tm}`)) : '';
+  return (
+    <div role="group" aria-labelledby={labelledBy} className={cx(fieldCls, 'mt-1.5 flex h-11 items-stretch focus-within:border-[#a173dc] focus-within:ring-4 focus-within:ring-[#a173dc]/15')}>
+      <div className="relative flex min-w-0 flex-1 items-center">
+        <input type="date" aria-label={t('common.date')} value={d} onChange={(ev) => onChange(`${ev.target.value}T${tm || '09:00'}`)} className={pickerOverlay} />
+        <span className="pointer-events-none flex min-w-0 items-center gap-2 ps-3 text-[0.9rem] font-medium whitespace-nowrap text-[#1f1442] peer-focus:opacity-0">
+          <CalendarDays className="size-[1.1rem] shrink-0 text-[#7a3ec6]" strokeWidth={2} />
+          {dateText}
+        </span>
       </div>
-      <Checkbox label={t('calendar.allDay')} checked={form.allDay} onChange={(v) => set('allDay', v)} />
-      <Input label={t('common.where')} optional hint={t('calendar.whereHint')} value={form.locationText} onChange={(ev) => set('locationText', ev.target.value)} maxLength={200} />
-      <Textarea label={t('common.notes')} optional value={form.description} onChange={(ev) => set('description', ev.target.value)} />
-      <Select
-        label={t('tasks.repeat')}
-        value={form.repeat}
-        onChange={(ev) => set('repeat', ev.target.value)}
-        options={[
-          { value: '', label: t('tasks.repeatNone') },
-          { value: 'FREQ=DAILY', label: t('tasks.repeatDaily') },
-          { value: 'FREQ=WEEKLY', label: t('tasks.repeatWeekly') },
-          { value: 'FREQ=MONTHLY', label: t('tasks.repeatMonthly') },
-          ...(form.repeat && !['FREQ=DAILY', 'FREQ=WEEKLY', 'FREQ=MONTHLY'].includes(form.repeat) ? [{ value: form.repeat, label: form.repeat }] : []),
-        ]}
-      />
-      {(households.data?.length ?? 0) > 0 && (
-        <Select
-          label={t('tasks.belongsTo')}
-          value={form.householdId}
-          onChange={(ev) => setForm({ ...form, householdId: ev.target.value, visibility: ev.target.value ? 'household' : 'private' })}
-          options={[{ value: '', label: t('common.personal') }, ...(households.data ?? []).map((h) => ({ value: h.id, label: h.name }))]}
-        />
+      {showTime && (
+        <>
+          <div aria-hidden className="my-2.5 w-px bg-[#e4dbef]" />
+          <div className="relative flex min-w-0 flex-1 items-center">
+            <input type="time" aria-label={t('common.time')} value={tm} onChange={(ev) => onChange(`${d}T${ev.target.value}`)} className={pickerOverlay} />
+            <span className="pointer-events-none flex w-full min-w-0 items-center gap-2 ps-3 pe-2.5 text-[0.9rem] font-medium whitespace-nowrap text-[#1f1442] peer-focus:opacity-0">
+              <Clock className="size-[1.1rem] shrink-0 text-[#7a3ec6]" strokeWidth={2} />
+              <span className={cx('flex-1', locale === 'en' && 'uppercase')}>{timeText}</span>
+              <ChevronDown className="size-4 shrink-0 text-[#2e2640]" strokeWidth={2.4} />
+            </span>
+          </div>
+        </>
       )}
-      <Select
-        label={t('tasks.visibility')}
-        value={form.visibility}
-        onChange={(ev) => set('visibility', ev.target.value as Visibility)}
-        options={(form.householdId ? (['household', 'shared'] as const) : (['private', 'shared'] as const)).map((v) => ({ value: v, label: e('taskVisibility', v) }))}
-        hint={form.visibility === 'shared' ? t('calendar.sharedHint') : undefined}
-      />
-      {form.kind === 'visit' && (
-        <Select label={t('calendar.visitFor')} value={form.visitForUserId} onChange={(ev) => set('visitForUserId', ev.target.value)} placeholder={t('common.none')} options={people.map((p) => ({ value: p.userId, label: p.displayName }))} />
-      )}
-      {others.length > 0 && (
-        <CheckboxGroup label={t('calendar.invite')} options={others.map((p) => ({ value: p.userId, label: p.displayName }))} value={form.attendeeUserIds} onChange={(v) => set('attendeeUserIds', v)} />
-      )}
-      {!editingId && (
-        <Select
-          label={t('tasks.remindMe')}
-          value={form.reminderMinutesBefore}
-          onChange={(ev) => set('reminderMinutesBefore', ev.target.value)}
-          options={[
-            { value: '', label: t('tasks.noReminder') },
-            { value: '15', label: t('tasks.minutesBefore', { n: 15 }) },
-            { value: '60', label: t('tasks.hoursBefore', { n: 1 }) },
-            { value: '1440', label: t('tasks.daysBefore', { n: 1 }) },
-          ]}
-        />
-      )}
-    </FormDialog>
+    </div>
+  );
+}
+
+/** Header art for the event dialog: a calendar with a ticked day, an alarm clock and pink flowers. */
+function EventDialogArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 330 150" className={className} aria-hidden>
+      <ellipse cx="165" cy="142" rx="150" ry="7" fill="#efdff5" />
+      <g transform="rotate(-6 100 84)">
+        <rect x="40" y="26" width="128" height="114" rx="12" fill="#b066e6" />
+        <rect x="34" y="20" width="128" height="114" rx="12" fill="#fdf2fb" stroke="#efd6ee" strokeWidth="2" />
+        <path d="M34 32a12 12 0 0 1 12-12h104a12 12 0 0 1 12 12v8H34z" fill="#f4a6c8" />
+        {[0, 1, 2, 3].map((i) => (
+          <path key={i} d={`M${56 + i * 26} 28v-14a7 7 0 0 1 14 0v4`} stroke={i % 2 ? '#f97316' : '#ec4899'} strokeWidth="4.5" fill="none" strokeLinecap="round" />
+        ))}
+        {Array.from({ length: 12 }).map((_, i) => (
+          <rect key={i} x={46 + (i % 4) * 28} y={50 + Math.floor(i / 4) * 26} width="22" height="20" rx="4" fill={i === 5 ? '#f0457a' : '#efdff6'} />
+        ))}
+        <path d="M78 81l4 4 8-9" stroke="#ffffff" strokeWidth="3.2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
+      <path d="M180 86l-9-9M232 86l9-9" stroke="#5b2aa8" strokeWidth="4.5" strokeLinecap="round" />
+      <circle cx="172" cy="76" r="10" fill="#8b4fe0" />
+      <circle cx="240" cy="76" r="10" fill="#8b4fe0" />
+      <path d="M190 138l-7 8M222 138l7 8" stroke="#5b2aa8" strokeWidth="4.5" strokeLinecap="round" />
+      <circle cx="206" cy="108" r="34" fill="#8b4fe0" />
+      <circle cx="206" cy="108" r="26" fill="#fffaf4" />
+      {[0, 90, 180, 270].map((a) => (
+        <path key={a} d="M206 85v4" stroke="#c9b6e8" strokeWidth="2.5" strokeLinecap="round" transform={`rotate(${a} 206 108)`} />
+      ))}
+      <path d="M206 108v-15M206 108l11 5" stroke="#f0457a" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="206" cy="108" r="3" fill="#3a1d73" />
+      <path d="M262 102h52l-7 40h-38z" fill="#ffffff" stroke="#ece4f4" strokeWidth="2" />
+      <path d="M286 102C276 82 278 64 288 54 296 72 294 90 286 102ZM290 102C302 86 316 80 328 82 322 96 308 104 290 102ZM282 102C270 92 256 90 246 92 252 102 266 106 282 102Z" fill="#6fb35c" />
+      {[
+        [272, 48, 13],
+        [300, 34, 15],
+        [320, 60, 11],
+      ].map(([cx, cy, r], i) => (
+        <g key={i}>
+          {[0, 72, 144, 216, 288].map((a) => (
+            <ellipse key={a} cx={cx} cy={cy - r * 0.55} rx={r * 0.42} ry={r * 0.62} fill={i % 2 ? '#f9a8d4' : '#f472b6'} transform={`rotate(${a} ${cx} ${cy})`} />
+          ))}
+          <circle cx={cx} cy={cy} r={r * 0.25} fill="#f6c94c" />
+        </g>
+      ))}
+    </svg>
   );
 }
 

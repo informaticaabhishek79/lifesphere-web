@@ -338,7 +338,7 @@ function IconChip({ children, className }: { children: React.ReactNode; classNam
 
 /** A card-styled select: icon, label, current value and a chevron, with the native select laid
  *  invisibly on top so the platform's own picker opens on every device. */
-function OptionSelect({ icon, label, value, options, onChange }: { icon: React.ReactNode; label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
+export function OptionSelect({ icon, label, value, options, onChange }: { icon: React.ReactNode; label: string; value: string; options: { value: string; label: string }[]; onChange: (v: string) => void }) {
   const current = options.find((o) => o.value === value)?.label ?? options[0]?.label;
   return (
     <label className={cx(card, 'relative min-h-[3.3rem]')}>
