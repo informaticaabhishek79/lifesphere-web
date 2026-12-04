@@ -173,34 +173,31 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
           {/* Quick actions */}
           {d.quickActions && d.quickActions.length > 0 && (
             <section aria-label={t('dashboard.quickActions')}>
-              <div className={cx('grid gap-2.5', senior ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2 sm:grid-cols-4 xl:grid-cols-7')}>
+              <div className={cx('grid gap-3', senior ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-3 sm:grid-cols-4 xl:grid-cols-7')}>
                 {d.quickActions.map((a) => {
                   const cfg = QUICK[a.key];
                   if (!cfg) return null;
                   const Icon = cfg.icon;
+                  const tileClass =
+                    'group flex flex-col items-center gap-2.5 rounded-2xl border border-line/70 bg-surface px-3 py-4 text-center shadow-[0_6px_18px_-12px_rgb(16_40_34/0.25)] transition-all hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_10px_22px_-10px_rgb(16_40_34/0.3)] disabled:opacity-60 disabled:hover:translate-y-0';
+                  const iconClass = 'flex size-11 shrink-0 items-center justify-center rounded-2xl transition-transform group-hover:scale-105';
+                  const label = <span className="text-[0.82rem] leading-tight font-semibold text-ink">{t(`dashboard.quick.${a.key}`)}</span>;
                   if (a.key === 'check_in') {
                     return (
-                      <button
-                        key={a.key}
-                        type="button"
-                        onClick={() => checkIn.mutate()}
-                        disabled={checkIn.isPending}
-                        style={{ borderRadius: '22px' }}
-                        className="card flex items-center gap-3 px-4 py-3.5 text-start font-semibold text-ink hover:border-line-strong disabled:opacity-60"
-                      >
-                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: cfg.tint, color: cfg.ink }}>
+                      <button key={a.key} type="button" onClick={() => checkIn.mutate()} disabled={checkIn.isPending} className={tileClass}>
+                        <span className={iconClass} style={{ backgroundColor: cfg.tint, color: cfg.ink }}>
                           <Check className="size-5" />
                         </span>
-                        <span className="text-sm leading-tight">{t(`dashboard.quick.${a.key}`)}</span>
+                        {label}
                       </button>
                     );
                   }
                   return (
-                    <Link key={a.key} href={cfg.href} style={{ borderRadius: '22px' }} className="card flex items-center gap-3 px-4 py-3.5 font-semibold text-ink hover:border-line-strong">
-                      <span className="flex size-9 shrink-0 items-center justify-center rounded-full" style={{ backgroundColor: cfg.tint, color: cfg.ink }}>
+                    <Link key={a.key} href={cfg.href} className={tileClass}>
+                      <span className={iconClass} style={{ backgroundColor: cfg.tint, color: cfg.ink }}>
                         <Icon className="size-5" />
                       </span>
-                      <span className="text-sm leading-tight">{t(`dashboard.quick.${a.key}`)}</span>
+                      {label}
                     </Link>
                   );
                 })}
@@ -214,7 +211,7 @@ function DashboardPage({ chooser }: { chooser: boolean }) {
             </Notice>
           )}
 
-          <div className={cx('grid gap-5', senior ? 'grid-cols-1' : 'lg:grid-cols-2')}>
+          <div className={cx('grid gap-5', senior ? 'grid-cols-1' : 'lg:grid-cols-2 [&>*:last-child:nth-child(odd)]:lg:col-span-2')}>
             {d.todayTasks && (
               <Card>
                 <CardHeader
