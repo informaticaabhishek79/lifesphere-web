@@ -903,6 +903,16 @@ export const ar: DeepPartial<Messages> = {
       languageLearning: 'تعلم اللغات',
       general: 'اهتمام عام',
     },
+    recommendedClubs: 'موصى به لك',
+    recommendedPeople: 'أشخاص قد ترغب في متابعتهم',
+    reasons: {
+      followed_by_people_you_follow: 'أشخاص تتابعهم أعضاء فيه',
+      similar_interest: 'يطابق اهتماماتك',
+      near_you: 'بالقرب منك',
+      popular: 'شائع',
+      mutual_connections: 'يتابعه أشخاص تتابعهم',
+      shared_club: 'يشاركك ناديًا',
+    },
   },
   social: {
     tabClubs: 'الأندية',

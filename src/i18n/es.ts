@@ -903,6 +903,16 @@ export const es: DeepPartial<Messages> = {
       languageLearning: 'Aprendizaje de idiomas',
       general: 'Interés general',
     },
+    recommendedClubs: 'Recomendado para ti',
+    recommendedPeople: 'Personas que quizá quieras seguir',
+    reasons: {
+      followed_by_people_you_follow: 'Personas que sigues son miembros',
+      similar_interest: 'Coincide con tus intereses',
+      near_you: 'Cerca de ti',
+      popular: 'Popular',
+      mutual_connections: 'Seguido por personas que tú sigues',
+      shared_club: 'Comparte un club contigo',
+    },
   },
   social: {
     tabClubs: 'Clubes',
