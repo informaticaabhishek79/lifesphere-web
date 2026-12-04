@@ -507,6 +507,12 @@ export const es: DeepPartial<Messages> = {
   },
   reminders: {
     intro: 'Los recordatorios se envían por los canales que elijas, respetando tus horas de silencio.',
+    dialogNew: 'Nuevo recordatorio',
+    dialogEdit: 'Editar recordatorio',
+    dialogSubtitle: 'Crea un recordatorio para no olvidar lo importante.',
+    titlePlaceholder: 'p. ej. Medicina, Reunión, Pagar la luz',
+    sendByHint: 'Elige cómo quieres recibir este recordatorio.',
+    saveReminder: 'Guardar recordatorio',
     heroSubtitle: 'Avisos amables para lo que importa.',
     emptyTitle: 'No hay recordatorios programados',
     emptyBody: 'Crea un recordatorio y LifeSphere te ayudará a no olvidarlo.',

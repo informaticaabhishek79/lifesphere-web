@@ -502,6 +502,12 @@ export const en = {
   },
   reminders: {
     intro: 'Reminders are sent on the channels you choose, respecting your quiet hours.',
+    dialogNew: 'New Reminder',
+    dialogEdit: 'Edit Reminder',
+    dialogSubtitle: 'Set a reminder so you never miss what matters.',
+    titlePlaceholder: 'e.g. Medicine, Meeting, Pay electricity bill',
+    sendByHint: 'Choose how you want to receive this reminder.',
+    saveReminder: 'Save Reminder',
     heroSubtitle: 'Gentle nudges for the things that matter.',
     emptyTitle: 'No reminders scheduled',
     emptyBody: 'Create a reminder and let LifeSphere keep you on track.',
