@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { CheckSquare, Plus, Repeat, Search, Tags, Trash2 } from 'lucide-react';
+import { BarChart3, CheckCircle2, CheckSquare, Clock, Handshake, Home, ListChecks, Plus, Repeat, Search, Tags, Trash2, Users } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAction, usePaged } from '@/lib/hooks';
 import { useHouseholds, useTaskCategories } from '@/lib/data';
 import { useSession } from '@/lib/session';
 import type { IncomingAssignment, Task, TaskCategory } from '@/lib/types';
 import { useI18n } from '@/i18n';
-import { Badge, Button, cx, EmptyState, ErrorNotice, IconButton, LoadingBlock, LoadMore, PageHeader, Stat, Tabs } from '@/components/ui';
+import { Badge, Button, cx, ErrorNotice, IconButton, LoadingBlock, LoadMore, PageHeader } from '@/components/ui';
 import { Input, Select } from '@/components/form';
 import { FormDialog, useConfirm, useToast } from '@/components/dialog';
 import { PriorityBadge } from '@/components/status';
@@ -66,10 +66,11 @@ function Inner() {
         title={t('nav.tasks')}
         actions={
           <>
-            <Button variant="secondary" icon={<Tags className="size-4" />} onClick={() => setCatsOpen(true)}>
+            <Button variant="secondary" className="!rounded-full" icon={<Tags className="size-4" />} onClick={() => setCatsOpen(true)}>
               {t('tasks.categories')}
             </Button>
             <Button
+              className="!rounded-full"
               icon={<Plus className="size-4" />}
               onClick={() => {
                 setForm(emptyTask());
@@ -81,23 +82,26 @@ function Inner() {
           </>
         }
       />
+
+      <TasksHero />
+
       {summary.data && (
-        <div className="mb-6 grid grid-cols-3 gap-3">
-          <Stat label={t('tasks.toDo')} value={summary.data.pending} />
-          <Stat label={t('common.overdue')} value={summary.data.overdue} tone={summary.data.overdue ? 'danger' : 'neutral'} />
-          <Stat label={t('tasks.doneThisWeek')} value={summary.data.completedThisWeek} tone="ok" />
+        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <StatCard icon={<ListChecks className="size-5" />} tone="brand" label={t('tasks.toDo')} value={summary.data.pending} />
+          <StatCard icon={<Clock className="size-5" />} tone={summary.data.overdue ? 'danger' : 'neutral'} label={t('common.overdue')} value={summary.data.overdue} />
+          <StatCard icon={<BarChart3 className="size-5" />} tone="ok" label={t('tasks.doneThisWeek')} value={summary.data.completedThisWeek} />
         </div>
       )}
 
-      <Tabs<Tab>
+      <PillTabs<Tab>
         value={tab}
         onChange={setTab}
         tabs={[
-          { value: 'mine', label: t('tasks.tabOpen') },
-          ...((households.data?.length ?? 0) > 0 ? [{ value: 'household' as Tab, label: t('tasks.tabHousehold') }] : []),
-          { value: 'shared', label: t('tasks.tabShared') },
-          { value: 'offered', label: t('tasks.tabOffered'), count: incoming.data?.length },
-          { value: 'done', label: t('tasks.tabDone') },
+          { value: 'mine', label: t('tasks.tabOpen'), icon: ListChecks },
+          ...((households.data?.length ?? 0) > 0 ? [{ value: 'household' as Tab, label: t('tasks.tabHousehold'), icon: Home }] : []),
+          { value: 'shared', label: t('tasks.tabShared'), icon: Users },
+          { value: 'offered', label: t('tasks.tabOffered'), icon: Handshake, count: incoming.data?.length },
+          { value: 'done', label: t('tasks.tabDone'), icon: CheckCircle2 },
         ]}
       />
 
@@ -123,11 +127,16 @@ function Inner() {
           {list.isLoading && <LoadingBlock />}
           <ErrorNotice error={list.error} onRetry={list.refetch} />
           {!list.isLoading && list.items.length === 0 && (
-            <EmptyState
-              icon={<CheckSquare className="size-6" />}
+            <TasksEmptyState
               title={tab === 'done' ? t('tasks.emptyDone') : t('tasks.empty')}
-              body={tab === 'shared' ? t('tasks.emptyShared') : undefined}
-              action={tab === 'mine' ? <Button onClick={() => setCreating(true)}>{t('tasks.new')}</Button> : undefined}
+              body={tab === 'shared' ? t('tasks.emptyShared') : tab === 'mine' ? t('tasks.emptyBody') : undefined}
+              action={
+                tab === 'mine' ? (
+                  <Button className="!rounded-full" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>
+                    {t('tasks.emptyCreate')}
+                  </Button>
+                ) : undefined
+              }
             />
           )}
           <TaskList tasks={list.items} categories={categories.data ?? []} onChanged={invalidate} />
@@ -170,7 +179,7 @@ function Offered({ items, loading, onDone }: { items?: IncomingAssignment[]; loa
   const { fmt } = useSession();
   const respond = useAction(({ id, accept }: { id: string; accept: boolean }) => api.post(`/v1/tasks/assignments/${id}/respond`, { accept }), { onSuccess: onDone });
   if (loading) return <LoadingBlock />;
-  if (!items?.length) return <EmptyState title={t('tasks.noOffers')} body={t('tasks.noOffersBody')} />;
+  if (!items?.length) return <TasksEmptyState title={t('tasks.noOffers')} body={t('tasks.noOffersBody')} />;
   return (
     <ul className="space-y-3">
       {items.map((a) => (
@@ -193,6 +202,137 @@ function Offered({ items, loading, onDone }: { items?: IncomingAssignment[]; loa
         </li>
       ))}
     </ul>
+  );
+}
+
+/**
+ * Hero banner for the Tasks page. Page-local (not a shared component) by design: it's a one-off
+ * visual treatment for this page only, so it doesn't ripple into other pages that reuse the
+ * shared Card/EmptyState/Tabs primitives. Photo is hotlinked from Pexels (free-to-use, no
+ * attribution required by their license) rather than bundled, since it's sourced, not original.
+ */
+function TasksHero() {
+  const { t } = useI18n();
+  return (
+    <div className="relative mb-6 overflow-hidden rounded-3xl">
+      <img
+        src="https://images.pexels.com/photos/7658811/pexels-photo-7658811.jpeg?auto=compress&w=1260&h=750&dpr=1"
+        alt=""
+        aria-hidden
+        className="absolute inset-0 size-full object-cover"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#0c322d]/92 via-[#0c322d]/75 to-[#0c322d]/10" />
+      <div className="relative max-w-lg px-6 py-8 sm:px-10 sm:py-10">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+          <CheckSquare className="size-3.5" /> {t('nav.tasks')}
+        </span>
+        <h2 className="mt-4 font-display text-[1.7rem] leading-tight font-semibold text-white sm:text-[2.2rem]">
+          {t('tasks.heroTitle')}{' '}
+          <span className="relative inline-block">
+            {t('tasks.heroHighlight')}
+            <svg aria-hidden viewBox="0 0 120 14" className="absolute -bottom-1.5 left-0 h-3 w-full text-[#5cd6c4]">
+              <path d="M2 8c15-8 25 6 40 0s25-8 40 0 25 6 36 0" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
+            </svg>
+          </span>
+        </h2>
+        <p className="mt-2.5 max-w-sm text-sm text-white/85 sm:text-base">{t('tasks.heroSubtitle')}</p>
+      </div>
+    </div>
+  );
+}
+
+const statTones = {
+  brand: { bg: 'bg-brand-soft', fg: 'text-brand', blob: 'bg-brand-soft' },
+  danger: { bg: 'bg-danger-soft', fg: 'text-danger', blob: 'bg-danger-soft' },
+  ok: { bg: 'bg-ok-soft', fg: 'text-ok', blob: 'bg-ok-soft' },
+  neutral: { bg: 'bg-bg-2', fg: 'text-ink-2', blob: 'bg-bg-2' },
+} as const;
+
+function StatCard({ icon, label, value, tone }: { icon: React.ReactNode; label: React.ReactNode; value: React.ReactNode; tone: keyof typeof statTones }) {
+  const c = statTones[tone];
+  return (
+    <div className="card relative overflow-hidden px-4 py-3.5">
+      <div aria-hidden className={cx('absolute -top-5 -right-5 size-20 rounded-full opacity-60', c.blob)} />
+      <div className="relative flex items-center gap-3">
+        <div className={cx('flex size-11 shrink-0 items-center justify-center rounded-xl', c.bg, c.fg)}>{icon}</div>
+        <div className="min-w-0">
+          <div className="text-2xl font-bold tabular-nums text-ink">{value}</div>
+          <div className="truncate text-sm text-muted">{label}</div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** Pill-shaped tabs with icons for the Tasks page only — kept local rather than added to the
+ *  shared Tabs component so the rest of the app (which uses plain Tabs) is unaffected. */
+function PillTabs<T extends string>({
+  tabs,
+  value,
+  onChange,
+}: {
+  tabs: { value: T; label: React.ReactNode; icon: React.ComponentType<{ className?: string }>; count?: number }[];
+  value: T;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <div role="tablist" className="mb-5 flex flex-wrap gap-2">
+      {tabs.map((tab) => (
+        <button
+          key={tab.value}
+          role="tab"
+          type="button"
+          aria-selected={value === tab.value}
+          onClick={() => onChange(tab.value)}
+          className={cx(
+            'inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors',
+            value === tab.value ? 'bg-brand text-brand-ink shadow-sm' : 'bg-bg-2 text-ink-2 hover:bg-surface-2 hover:text-ink',
+          )}
+        >
+          <tab.icon className="size-4" />
+          {tab.label}
+          {tab.count !== undefined && tab.count > 0 && (
+            <span className={cx('rounded-full px-1.5 text-[0.7rem]', value === tab.value ? 'bg-white/25 text-white' : 'bg-brand text-brand-ink')}>{tab.count}</span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Small flat illustration (notebook, pen, plant, coffee) for the empty state. Hand-drawn inline
+ *  SVG rather than a stock illustration asset, so it uses the app's own color tokens and needs no
+ *  external image. */
+function TasksIllustration({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 200 160" className={className} aria-hidden>
+      <ellipse cx="100" cy="146" rx="78" ry="10" fill="var(--bg-2)" />
+      <rect x="40" y="46" width="90" height="74" rx="10" fill="var(--brand-soft)" />
+      <rect x="52" y="62" width="54" height="6" rx="3" fill="var(--brand)" opacity="0.5" />
+      <rect x="52" y="78" width="66" height="6" rx="3" fill="var(--brand)" opacity="0.5" />
+      <rect x="52" y="94" width="40" height="6" rx="3" fill="var(--brand)" opacity="0.5" />
+      <path d="M118 34 150 66 136 80 104 48z" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" />
+      <path d="M150 66 136 80 131 66z" fill="var(--accent)" />
+      <circle cx="152" cy="108" r="20" fill="var(--ok-soft)" />
+      <path d="M152 100v16M144 108h16" stroke="var(--ok)" strokeWidth="3" strokeLinecap="round" />
+      <path d="M38 118c-6-10-4-22 6-26 2-10 14-14 22-6 8-6 20 0 18 10 8 2 10 14 2 18z" fill="var(--brand-softer)" />
+      <circle cx="60" cy="108" r="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="2" />
+    </svg>
+  );
+}
+
+/** Illustrated empty state for the Tasks page only (the generic EmptyState component, used by
+ *  other pages, is left untouched). */
+function TasksEmptyState({ title, body, action }: { title: React.ReactNode; body?: React.ReactNode; action?: React.ReactNode }) {
+  return (
+    <div className="flex flex-col items-center gap-5 rounded-3xl border border-dashed border-line-strong bg-surface-2 px-6 py-10 text-center sm:flex-row sm:gap-8 sm:px-10 sm:text-start">
+      <TasksIllustration className="h-28 w-28 shrink-0 sm:h-36 sm:w-36" />
+      <div className="flex flex-col items-center sm:items-start">
+        <div className="text-lg font-semibold text-ink">{title}</div>
+        {body && <p className="mt-1.5 max-w-sm text-sm text-muted">{body}</p>}
+        {action && <div className="mt-4">{action}</div>}
+      </div>
+    </div>
   );
 }
 
