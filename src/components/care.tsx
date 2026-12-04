@@ -1,12 +1,14 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, CalendarDays, Clock, HeartPulse, LifeBuoy, Pill, TrendingUp, UserPlus } from 'lucide-react';
+import Link from 'next/link';
+import { AlertTriangle, CalendarDays, Clock, HeartPulse, Info, LifeBuoy, Pill, TrendingUp, UserPlus } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { CareItem, CarePeople, CarePerson, CareStatus, CareToday } from '@/lib/types';
 import { useI18n } from '@/i18n';
 import { SuggestMedicineButton } from './care-suggestions';
+import { PhoneArt } from './care-art';
 import { useToast } from './dialog';
 import { Avatar, Badge, Button, ButtonLink, Card, cx, EmptyState, ErrorNotice, LoadingBlock } from './ui';
 
@@ -189,7 +191,7 @@ function PersonCard({ person }: { person: CarePerson }) {
 }
 
 /** The caregiver's view: everyone who shares with them, the most urgent first, plus invitations still waiting. */
-export function FamilyOverview() {
+export function FamilyOverview({ illustrated = false }: { illustrated?: boolean } = {}) {
   const { t } = useI18n();
   const { fmt } = useSession();
   const q = useCarePeople();
@@ -208,7 +210,8 @@ export function FamilyOverview() {
           <AlertTriangle className="size-5" /> {t('care.needsAttention')}
         </div>
       )}
-      {d.people.length === 0 && d.invitations.length === 0 && (
+      {illustrated && d.people.length === 0 && d.invitations.length === 0 && <FamilyEmpty />}
+      {!illustrated && d.people.length === 0 && d.invitations.length === 0 && (
         <EmptyState
           icon={<HeartPulse className="size-6" />}
           title={t('care.emptyTitle')}
@@ -242,7 +245,12 @@ export function FamilyOverview() {
           </Card>
         ))}
       </div>
-      {(d.people.length > 0 || d.invitations.length > 0) && (
+      {illustrated && (d.people.length > 0 || d.invitations.length > 0) && (
+        <Link href="/get-started?step=invite" className={familyCta}>
+          <UserPlus className="size-5" /> {t('care.addFamily')}
+        </Link>
+      )}
+      {!illustrated && (d.people.length > 0 || d.invitations.length > 0) && (
         <div className="flex flex-wrap gap-2">
           <ButtonLink href="/get-started?step=invite" variant="secondary" icon={<UserPlus className="size-4" />}>
             {t('care.addFamily')}
@@ -270,3 +278,40 @@ export function useConfirmItem() {
 }
 
 export const isOpen = (i: CareItem) => !!i.id && ['pending', 'reminded', 'missed', 'escalated'].includes(i.state);
+
+const familyCta = 'inline-flex h-[3.3rem] items-center justify-center gap-2.5 rounded-full bg-gradient-to-r from-[#e81ca8] via-[#f2456a] to-[#fb8a24] px-8 text-[1.05rem] font-bold text-white shadow-[0_12px_24px_-12px_rgb(232_28_168/0.85)] transition hover:brightness-95';
+
+/** Renders "**bold**" segments of a translated sentence in bold. */
+function Emph({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <strong key={i} className="font-bold text-[#2a1454]">{part}</strong> : part))}
+    </>
+  );
+}
+
+/** The Family page's empty state: phone illustration, invitation call to action and a privacy note. */
+function FamilyEmpty() {
+  const { t } = useI18n();
+  return (
+    <div className="rounded-[1.75rem] border border-white bg-surface/85 px-6 pt-7 pb-6 shadow-[0_16px_40px_-22px_rgb(70_35_120/0.35)] backdrop-blur-sm md:px-9">
+      <div className="flex flex-col items-center gap-6 text-center md:flex-row md:gap-0 md:text-start">
+        <PhoneArt className="h-52 w-auto max-w-full shrink-0 md:h-[13rem]" />
+        <div aria-hidden className="hidden h-44 w-px shrink-0 bg-[#e5dcef] md:mx-8 md:block" />
+        <div className="flex flex-col items-center md:flex-1 md:items-start">
+          <h2 className="text-[1.85rem] leading-tight font-extrabold tracking-tight text-[#2a1454]">{t('care.emptyTitle')}</h2>
+          <p className="mt-2 max-w-[38rem] text-[1rem] leading-relaxed text-[#5b3fa0]">{t('care.emptyBody')}</p>
+          <Link href="/get-started?step=invite" className={cx(familyCta, 'mt-6')}>
+            <UserPlus className="size-5" /> {t('care.addFamily')}
+          </Link>
+        </div>
+      </div>
+      <div className="mt-6 flex items-center gap-3 rounded-2xl bg-[#e7effc]/85 px-4 py-3 text-[0.95rem] text-[#3b3264]">
+        <Info className="size-5 shrink-0 text-[#2f6fd1]" />
+        <span>
+          <Emph text={t('care.controlNote')} />
+        </span>
+      </div>
+    </div>
+  );
+}

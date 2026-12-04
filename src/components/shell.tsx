@@ -424,9 +424,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // The top bar is transparent at the top of the page (so a page's hero photo can show through
   // behind it) and only gets a solid background once content scrolls underneath it.
   // Pages can carry their own sidebar colour (per their design): Reminders is purple, the rest teal.
-  const violet = pathname.startsWith('/reminders') || pathname.startsWith('/calendar') || pathname.startsWith('/households') || pathname.startsWith('/lists') || pathname.startsWith('/inventory') || pathname.startsWith('/budgets');
+  const violet = pathname.startsWith('/reminders') || pathname.startsWith('/calendar') || pathname.startsWith('/households') || pathname.startsWith('/lists') || pathname.startsWith('/inventory') || pathname.startsWith('/budgets') || pathname === '/care';
   // Households keeps the purple sidebar but its Get help button runs pink-to-orange like Calendar's.
-  const helpWarm = pathname.startsWith('/calendar') || pathname.startsWith('/households') || pathname.startsWith('/lists') || pathname.startsWith('/inventory') || pathname.startsWith('/budgets');
+  const helpWarm = pathname.startsWith('/calendar') || pathname.startsWith('/households') || pathname.startsWith('/lists') || pathname.startsWith('/inventory') || pathname.startsWith('/budgets') || pathname === '/care';
   // Calendar's design uses warmer accents (purple-to-orange pill, orange/pink leaves).
   const warm = pathname.startsWith('/calendar');
   const [scrolled, setScrolled] = useState(false);
@@ -448,7 +448,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (pathname.startsWith('/get-started')) {
     return (
       <div className="min-h-dvh">
-        <header className="flex h-15 items-center justify-between gap-2 border-b border-line px-4 sm:px-6">
+        <header className="flex h-15 items-center justify-between gap-2 px-4 sm:px-6">
           <Link href="/home" aria-label="LifeSphere home">
             <Logo />
           </Link>
