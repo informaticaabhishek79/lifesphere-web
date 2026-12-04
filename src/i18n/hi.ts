@@ -529,7 +529,11 @@ export const hi: DeepPartial<Messages> = {
   },
   calendar: {
     new: 'नया कार्यक्रम',
-    heroSubtitle: 'अपने दिन की योजना बनाइए और ज़रूरी बातों के लिए समय निकालिए।',
+    heroSubtitle: 'योजना बनाइए, नज़र रखिए और कोई ज़रूरी बात न छूटे।',
+    week: 'सप्ताह',
+    day: 'दिन',
+    dayEmpty: 'इस दिन कुछ तय नहीं',
+    pickMonth: 'महीना चुनें',
     thisWeek: 'इस हफ़्ते',
     inMonth: '{month} में',
     emptyTitle: 'आगे कुछ नहीं है',

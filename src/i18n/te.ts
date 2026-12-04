@@ -529,7 +529,11 @@ export const te: DeepPartial<Messages> = {
   },
   calendar: {
     new: 'కొత్త ఈవెంట్',
-    heroSubtitle: 'మీ రోజులను ప్లాన్ చేసుకోండి, ముఖ్యమైనవాటికి సమయం కేటాయించండి.',
+    heroSubtitle: 'ప్లాన్ చేయండి, ట్రాక్ చేయండి, ముఖ్యమైనది మిస్ కాకండి.',
+    week: 'వారం',
+    day: 'రోజు',
+    dayEmpty: 'ఈ రోజు ఏమీ ప్లాన్ లేదు',
+    pickMonth: 'నెల ఎంచుకోండి',
     thisWeek: 'ఈ వారం',
     inMonth: '{month}లో',
     emptyTitle: 'రాబోయేవి ఏమీ లేవు',

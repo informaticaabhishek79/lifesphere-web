@@ -529,7 +529,11 @@ export const bn: DeepPartial<Messages> = {
   },
   calendar: {
     new: 'নতুন ইভেন্ট',
-    heroSubtitle: 'দিনের পরিকল্পনা করুন, জরুরি কাজের জন্য সময় রাখুন।',
+    heroSubtitle: 'পরিকল্পনা করুন, খেয়াল রাখুন, জরুরি কিছু যেন বাদ না যায়।',
+    week: 'সপ্তাহ',
+    day: 'দিন',
+    dayEmpty: 'এই দিনে কিছু পরিকল্পনা নেই',
+    pickMonth: 'মাস বাছুন',
     thisWeek: 'এই সপ্তাহে',
     inMonth: '{month}-এ',
     emptyTitle: 'সামনে কিছু নেই',

@@ -529,7 +529,11 @@ export const es: DeepPartial<Messages> = {
   },
   calendar: {
     new: 'Nuevo evento',
-    heroSubtitle: 'Organiza tus días y haz tiempo para lo que importa.',
+    heroSubtitle: 'Planifica, organiza y no te pierdas lo importante.',
+    week: 'Semana',
+    day: 'Día',
+    dayEmpty: 'Nada planeado para este día',
+    pickMonth: 'Elegir mes',
     thisWeek: 'Esta semana',
     inMonth: 'En {month}',
     emptyTitle: 'Nada próximo',
