@@ -502,6 +502,13 @@ export const en = {
   },
   reminders: {
     intro: 'Reminders are sent on the channels you choose, respecting your quiet hours.',
+    heroSubtitle: 'Gentle nudges for the things that matter.',
+    emptyTitle: 'No reminders scheduled',
+    emptyBody: 'Create a reminder and let LifeSphere keep you on track.',
+    createFirst: 'Create your first reminder',
+    emptySent: 'No reminders sent yet',
+    emptyFailed: 'No failed reminders',
+    emptyCancelled: 'No cancelled reminders',
     new: 'New reminder',
     edit: 'Edit reminder',
     delete: 'Delete reminder?',

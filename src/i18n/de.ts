@@ -507,6 +507,13 @@ export const de: DeepPartial<Messages> = {
   },
   reminders: {
     intro: 'Erinnerungen kommen über die Kanäle deiner Wahl und respektieren deine Ruhezeiten.',
+    heroSubtitle: 'Sanfte Erinnerungen an das, was zählt.',
+    emptyTitle: 'Keine Erinnerungen geplant',
+    emptyBody: 'Lege eine Erinnerung an und LifeSphere hält dich auf Kurs.',
+    createFirst: 'Erste Erinnerung erstellen',
+    emptySent: 'Noch keine Erinnerungen gesendet',
+    emptyFailed: 'Keine fehlgeschlagenen Erinnerungen',
+    emptyCancelled: 'Keine abgebrochenen Erinnerungen',
     new: 'Neue Erinnerung',
     edit: 'Erinnerung bearbeiten',
     delete: 'Erinnerung löschen?',

@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, Handshake, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PartyPopper, PiggyBank, Plane, Receipt, Search, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Sparkles, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
+import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, Handshake, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PartyPopper, PiggyBank, Plane, Receipt, Search, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Sparkles, Store, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { Feature } from '@/lib/types';
@@ -30,7 +30,7 @@ function useNav() {
       // No visible title: Home + this group read as one list in the sidebar (per the design).
       items: [
         { href: '/tasks', label: t('nav.tasks'), icon: CheckSquare, feature: 'lifeos' },
-        { href: '/reminders', label: t('nav.reminders'), icon: TimerReset, feature: 'lifeos' },
+        { href: '/reminders', label: t('nav.reminders'), icon: Bell, feature: 'lifeos' },
         { href: '/calendar', label: t('nav.calendar'), icon: CalendarDays, feature: 'lifeos' },
       ],
     },
@@ -124,7 +124,7 @@ function isActive(pathname: string, href: string) {
   return href === '/home' ? pathname === '/home' : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavList({ onNavigate, dark }: { onNavigate?: () => void; dark?: boolean }) {
+function NavList({ onNavigate, dark, violet }: { onNavigate?: () => void; dark?: boolean; violet?: boolean }) {
   const sections = useNav();
   const pathname = usePathname();
   return (
@@ -148,7 +148,9 @@ function NavList({ onNavigate, dark }: { onNavigate?: () => void; dark?: boolean
                       s.title ? 'py-1.5' : 'py-2',
                       dark
                         ? active
-                          ? 'bg-gradient-to-r from-[#1b9a7f] via-[#62ad88] to-[#d8c37f] text-white shadow-[0_6px_16px_-8px_rgb(0_0_0/0.5)]'
+                          ? violet
+                            ? 'bg-gradient-to-r from-[#e2369b] via-[#ee5e7f] to-[#f8a23f] text-white shadow-[0_8px_18px_-8px_rgb(226_54_155/0.7)]'
+                            : 'bg-gradient-to-r from-[#1b9a7f] via-[#62ad88] to-[#d8c37f] text-white shadow-[0_6px_16px_-8px_rgb(0_0_0/0.5)]'
                           : cx('text-white/90 hover:bg-white/10 hover:text-white', item.href === '/help' && '!text-[#ffb4a8]')
                         : cx(active ? 'bg-brand text-brand-ink' : 'text-ink-2 hover:bg-bg-2 hover:text-ink', item.href === '/help' && !active && 'text-danger'),
                     )}
@@ -218,7 +220,7 @@ function LanguageSwitch() {
 
 /** Account card. Only a gear is visible (per the design); it opens a small menu holding Settings
  *  and Sign out, so signing out is still one click away rather than removed. */
-function UserMenu({ dark }: { dark?: boolean }) {
+function UserMenu({ dark, violet }: { dark?: boolean; violet?: boolean }) {
   const { me } = useSession();
   const { t } = useI18n();
   const router = useRouter();
@@ -252,7 +254,7 @@ function UserMenu({ dark }: { dark?: boolean }) {
   return (
     <div ref={boxRef} className="relative">
       <div className={cx('flex items-center gap-3 rounded-2xl border px-3 py-3', dark ? 'border-white/25 bg-white/10 backdrop-blur-sm' : 'border-line bg-surface')}>
-        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#fbe3a8] text-base font-bold text-[#4a3b12]">
+        <span aria-hidden className={cx('flex size-10 shrink-0 items-center justify-center rounded-full text-base font-bold', violet ? 'bg-[#fde8d8] text-[#5b2a86]' : 'bg-[#fbe3a8] text-[#4a3b12]')}>
           {initial}
         </span>
         <div className="min-w-0 flex-1">
@@ -292,7 +294,7 @@ function UserMenu({ dark }: { dark?: boolean }) {
 /** Decorative leaf shapes anchored to the bottom of the sidebar. Purely cosmetic (aria-hidden,
  *  pointer-events-none) — never covers nav items because the sidebar's own content scrolls in
  *  front of it and this sits behind, clipped to the aside's rounded corner. */
-function SidebarLeaves() {
+function SidebarLeaves({ violet }: { violet?: boolean }) {
   return (
     <svg
       aria-hidden
@@ -301,15 +303,15 @@ function SidebarLeaves() {
       className="pointer-events-none absolute inset-x-0 bottom-0 h-36 w-full opacity-90"
     >
       {/* soft light glow behind the account card */}
-      <ellipse cx="140" cy="200" rx="170" ry="70" fill="#3fbf8f" fillOpacity="0.18" />
+      <ellipse cx="140" cy="200" rx="170" ry="70" fill={violet ? '#c084fc' : '#3fbf8f'} fillOpacity="0.18" />
       {/* left leaf cluster */}
-      <path d="M-6 150C12 118 44 104 74 110 60 138 30 156-6 150Z" fill="#6cc46e" fillOpacity="0.85" />
-      <path d="M-10 182C8 150 40 140 66 148 50 172 20 188-10 182Z" fill="#4fae5e" fillOpacity="0.9" />
-      <path d="M10 128C24 100 50 86 76 88 66 112 42 128 10 128Z" fill="#9fd77b" fillOpacity="0.7" />
+      <path d="M-6 150C12 118 44 104 74 110 60 138 30 156-6 150Z" fill={violet ? '#a78bfa' : '#6cc46e'} fillOpacity="0.85" />
+      <path d="M-10 182C8 150 40 140 66 148 50 172 20 188-10 182Z" fill={violet ? '#8b5cf6' : '#4fae5e'} fillOpacity="0.9" />
+      <path d="M10 128C24 100 50 86 76 88 66 112 42 128 10 128Z" fill={violet ? '#c4b5fd' : '#9fd77b'} fillOpacity="0.7" />
       {/* right leaf cluster */}
-      <path d="M286 150C268 118 236 104 206 110 220 138 250 156 286 150Z" fill="#6cc46e" fillOpacity="0.85" />
-      <path d="M290 182C272 150 240 140 214 148 230 172 260 188 290 182Z" fill="#4fae5e" fillOpacity="0.9" />
-      <path d="M270 126C256 100 232 88 208 90 218 112 240 126 270 126Z" fill="#c4e07f" fillOpacity="0.65" />
+      <path d="M286 150C268 118 236 104 206 110 220 138 250 156 286 150Z" fill={violet ? '#a78bfa' : '#6cc46e'} fillOpacity="0.85" />
+      <path d="M290 182C272 150 240 140 214 148 230 172 260 188 290 182Z" fill={violet ? '#8b5cf6' : '#4fae5e'} fillOpacity="0.9" />
+      <path d="M270 126C256 100 232 88 208 90 218 112 240 126 270 126Z" fill={violet ? '#d8b4fe' : '#c4e07f'} fillOpacity="0.65" />
     </svg>
   );
 }
@@ -417,6 +419,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   // The top bar is transparent at the top of the page (so a page's hero photo can show through
   // behind it) and only gets a solid background once content scrolls underneath it.
+  // Pages can carry their own sidebar colour (per their design): Reminders is purple, the rest teal.
+  const violet = pathname.startsWith('/reminders');
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -457,19 +461,20 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* Sidebar */}
-      <aside className="sticky top-0 relative hidden h-dvh flex-col overflow-hidden bg-gradient-to-b from-[#0f5b53] via-[#0d4f47] to-[#0b4a3c] lg:flex">
+      <aside className={cx('sticky top-0 relative hidden h-dvh flex-col overflow-hidden bg-gradient-to-b lg:flex', violet ? 'from-[#3c1a6d] via-[#47217e] to-[#3a1a6b]' : 'from-[#0f5b53] via-[#0d4f47] to-[#0b4a3c]')}>
+        {violet && <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_90%_28%,rgb(217_70_239/0.32),transparent_55%)]" />}
         <div className="relative z-10 px-6 pt-6 pb-5">
           <Link href="/home" aria-label="LifeSphere home">
-            <Logo tone="light" />
+            <Logo tone="light" variant={violet ? 'violet' : 'default'} />
           </Link>
         </div>
         <div className="relative z-10 flex-1 overflow-y-auto px-3.5 pb-4 scrollbar-thin">
-          <NavList dark />
+          <NavList dark violet={violet} />
         </div>
         <div className="relative z-10 px-3.5 pt-2 pb-3.5">
-          <UserMenu dark />
+          <UserMenu dark violet={violet} />
         </div>
-        <SidebarLeaves />
+        <SidebarLeaves violet={violet} />
       </aside>
 
       {/* `relative isolate` so a page can place a full-bleed backdrop (e.g. the Tasks hero photo)
@@ -503,7 +508,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {unread > 0 && <span aria-hidden className="absolute top-2.5 end-2.5 size-2.5 rounded-full bg-[#e5484d] ring-2 ring-surface" />}
             </Link>
             {featureOn('familycare') && (
-              <Link href="/help" className="ms-1 inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#c8453f] px-4 text-sm font-semibold text-white shadow-[0_6px_16px_-8px_rgb(200_69_63/0.8)] hover:bg-[#b03a35] sm:px-5">
+              <Link href="/help" className={cx('ms-1 inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-white sm:px-5', violet ? 'bg-gradient-to-r from-[#d42f8f] to-[#f2578b] shadow-[0_6px_16px_-8px_rgb(212_47_143/0.8)] hover:brightness-95' : 'bg-[#c8453f] shadow-[0_6px_16px_-8px_rgb(200_69_63/0.8)] hover:bg-[#b03a35]')}>
                 <LifeBuoy className="size-[1.15rem]" strokeWidth={1.8} />
                 {t('shell.getHelp')}
               </Link>
