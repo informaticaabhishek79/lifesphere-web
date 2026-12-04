@@ -898,6 +898,16 @@ export const en = {
       languageLearning: 'Language learning',
       general: 'General interest',
     },
+    recommendedClubs: 'Recommended for you',
+    recommendedPeople: 'People you may want to follow',
+    reasons: {
+      followed_by_people_you_follow: 'People you follow are members',
+      similar_interest: 'Matches your interests',
+      near_you: 'Near you',
+      popular: 'Popular',
+      mutual_connections: 'Followed by people you follow',
+      shared_club: 'Shares a club with you',
+    },
   },
   social: {
     tabClubs: 'Clubs',

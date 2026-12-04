@@ -731,6 +731,31 @@ export interface GroupSummary {
   membership: Membership | null;
 }
 
+export type ClubRecommendationReason = 'followed_by_people_you_follow' | 'similar_interest' | 'near_you' | 'popular';
+
+export interface ClubRecommendation {
+  id: ID;
+  name: string;
+  slug: string;
+  description: string | null;
+  category: string | null;
+  memberCount: number;
+  score: number;
+  reasons: ClubRecommendationReason[];
+}
+
+export type PersonRecommendationReason = 'mutual_connections' | 'shared_club' | 'popular';
+
+export interface PersonRecommendation {
+  userId: ID;
+  displayName: string;
+  avatarAttachmentId: ID | null;
+  bio: string | null;
+  followerCount: number;
+  score: number;
+  reasons: PersonRecommendationReason[];
+}
+
 export interface GroupDetail extends GroupSummary {
   canRead: boolean;
   postingPolicy: 'all_members' | 'admins_only';

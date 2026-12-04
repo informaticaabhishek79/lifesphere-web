@@ -903,6 +903,16 @@ export const ta: DeepPartial<Messages> = {
       languageLearning: 'மொழி கற்றல்',
       general: 'பொது ஆர்வம்',
     },
+    recommendedClubs: 'உங்களுக்காக பரிந்துரைக்கப்பட்டவை',
+    recommendedPeople: 'நீங்கள் பின்தொடரக்கூடிய நபர்கள்',
+    reasons: {
+      followed_by_people_you_follow: 'நீங்கள் பின்தொடரும் நபர்கள் உறுப்பினர்கள்',
+      similar_interest: 'உங்கள் ஆர்வங்களுடன் பொருந்துகிறது',
+      near_you: 'உங்களுக்கு அருகில்',
+      popular: 'பிரபலமானது',
+      mutual_connections: 'நீங்கள் பின்தொடரும் நபர்களைப் பின்தொடர்கிறார்கள்',
+      shared_club: 'உங்களுடன் ஒரு கிளப்பைப் பகிர்கிறார்',
+    },
   },
   social: {
     tabClubs: 'கிளப்புகள்',

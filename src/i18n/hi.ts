@@ -903,6 +903,16 @@ export const hi: DeepPartial<Messages> = {
       languageLearning: 'भाषा सीखना',
       general: 'सामान्य रुचि',
     },
+    recommendedClubs: 'आपके लिए अनुशंसित',
+    recommendedPeople: 'फ़ॉलो करने के लिए लोग',
+    reasons: {
+      followed_by_people_you_follow: 'आप जिन्हें फ़ॉलो करते हैं वे सदस्य हैं',
+      similar_interest: 'आपकी रुचियों से मेल खाता है',
+      near_you: 'आपके आस-पास',
+      popular: 'लोकप्रिय',
+      mutual_connections: 'आपके फ़ॉलो किए गए लोग फ़ॉलो करते हैं',
+      shared_club: 'आपके साथ एक क्लब साझा करता है',
+    },
   },
   social: {
     tabClubs: 'क्लब',

@@ -14,6 +14,7 @@ import { Checkbox, Input, Select, Textarea } from '@/components/form';
 import { FormDialog } from '@/components/dialog';
 import { StatusBadge } from '@/components/status';
 import { SocialPostCard } from '@/components/social';
+import { RecommendedClubs, RecommendedPeople } from '@/components/recommendations';
 
 // Clubs reuse Community's existing groups/posts/moderation infrastructure wholesale (same
 // /v1/community/groups API, same group detail page) rather than a parallel schema — Discover is a
@@ -138,6 +139,7 @@ function People() {
   const list = usePaged<SocialPersonSummary>(['social', 'people', q], '/v1/social/people', { search: q || undefined });
   return (
     <div>
+      <RecommendedPeople onFollowed={() => list.refetch()} />
       <div className="relative mb-4">
         <Search className="pointer-events-none absolute top-3.5 start-3 size-4 text-muted" />
         <Input aria-label={t('social.searchPeople')} placeholder={t('social.searchPeople')} value={search} onChange={(ev) => setSearch(ev.target.value)} className="ps-9" />
@@ -176,6 +178,7 @@ function Clubs() {
   return (
     <div className="max-w-3xl">
       <PageHeader title={t('nav.discover')} description={t('discover.intro')} />
+      <RecommendedClubs onJoined={() => list.refetch()} />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="relative min-w-[14rem] flex-1">
           <Search className="pointer-events-none absolute top-3.5 start-3 size-4 text-muted" />
