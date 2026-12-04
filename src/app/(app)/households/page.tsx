@@ -11,8 +11,7 @@ import { useSession } from '@/lib/session';
 import type { IncomingHouseholdInvitation } from '@/lib/types';
 import { useI18n } from '@/i18n';
 import { cx, ErrorNotice, LoadingBlock } from '@/components/ui';
-import { Input } from '@/components/form';
-import { FormDialog } from '@/components/dialog';
+import { HomeGradientIcon, HouseholdDialog } from '@/components/household-dialog';
 
 const pill = 'inline-flex h-12 shrink-0 items-center justify-center gap-2 rounded-full px-7 text-[1rem] font-bold whitespace-nowrap transition';
 const pillCta = 'bg-gradient-to-r from-[#e8318f] via-[#f0577a] to-[#f9a23c] text-white shadow-[0_10px_22px_-10px_rgb(232_49_143/0.85)] hover:brightness-95';
@@ -25,7 +24,6 @@ export default function HouseholdsPage() {
   const households = useHouseholds();
   const incoming = useQuery({ queryKey: ['households', 'incoming'], queryFn: () => api.get<IncomingHouseholdInvitation[]>('/v1/households/invitations/incoming') });
   const [open, setOpen] = useState(false);
-  const [name, setName] = useState('');
   const respond = useAction(({ id, accept }: { id: string; accept: boolean }) => api.post(`/v1/households/invitations/${id}/respond`, { accept }), {
     invalidate: [['households']],
   });
@@ -142,20 +140,7 @@ export default function HouseholdsPage() {
           </ul>
         )}
       </div>
-      <FormDialog
-        open={open}
-        onClose={() => setOpen(false)}
-        title={t('households.new')}
-        submitLabel={t('common.create')}
-        disabled={!name.trim()}
-        onSubmit={async () => {
-          await api.post('/v1/households', { name: name.trim() });
-          setName('');
-          qc.invalidateQueries({ queryKey: ['households'] });
-        }}
-      >
-        <Input label={t('common.name')} placeholder={t('households.namePlaceholder')} value={name} onChange={(ev) => setName(ev.target.value)} maxLength={80} autoFocus />
-      </FormDialog>
+      <HouseholdDialog open={open} onClose={() => setOpen(false)} onCreated={() => qc.invalidateQueries({ queryKey: ['households'] })} />
     </div>
   );
 }
@@ -170,22 +155,6 @@ function HouseholdsBackdrop() {
       <div className="absolute top-24 left-[30%] size-56 rounded-full bg-[#e5d6fb]/60 blur-3xl" />
       <div className="absolute bottom-0 right-[10%] size-80 rounded-full bg-[#f6dcef]/50 blur-3xl" />
     </div>
-  );
-}
-
-function HomeGradientIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 40 40" className={className} aria-hidden>
-      <defs>
-        <linearGradient id="hh-home" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#f9a23c" />
-          <stop offset="1" stopColor="#e8318f" />
-        </linearGradient>
-      </defs>
-      <path d="M6 19 20 7l14 12" stroke="url(#hh-home)" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M10 16.5V32a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V16.5" stroke="url(#hh-home)" strokeWidth="3.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M16.5 34v-8.5a1.5 1.5 0 0 1 1.5-1.5h4a1.5 1.5 0 0 1 1.5 1.5V34" stroke="url(#hh-home)" strokeWidth="3.4" fill="none" strokeLinejoin="round" />
-    </svg>
   );
 }
 

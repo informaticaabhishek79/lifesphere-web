@@ -568,6 +568,11 @@ export const mr: DeepPartial<Messages> = {
   },
   households: {
     intro: 'तुमच्यासोबत राहणाऱ्यांशी घरकामे, याद्या आणि घोषणा शेअर करा.',
+    dialogTitle: 'नवीन घर',
+    dialogSubtitle: 'कुटुंब किंवा सोबत राहणाऱ्यांसोबत कामे, याद्या आणि घोषणा शेअर करण्यासाठी घर तयार करा.',
+    nameLabel: 'घराचे नाव',
+    nameExamples: 'उदा. आमचे घर, कुटुंब, फ्लॅटमेट्स',
+    createHousehold: 'घर तयार करा',
     feature: {
       chores: 'कामे वाटा',
       choresBody: 'सर्वांना एकत्र ठेवा',

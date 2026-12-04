@@ -568,6 +568,11 @@ export const te: DeepPartial<Messages> = {
   },
   households: {
     intro: 'మీతో నివసించే వారితో ఇంటి పనులు, జాబితాలు, ప్రకటనలు షేర్ చేయండి.',
+    dialogTitle: 'కొత్త ఇల్లు',
+    dialogSubtitle: 'కుటుంబం లేదా కలిసి ఉండేవారితో పనులు, జాబితాలు, ప్రకటనలు పంచుకోవడానికి ఇల్లు సృష్టించండి.',
+    nameLabel: 'ఇంటి పేరు',
+    nameExamples: 'ఉదా. మా ఇల్లు, కుటుంబం, ఫ్లాట్\u200cమేట్స్',
+    createHousehold: 'ఇల్లు సృష్టించండి',
     feature: {
       chores: 'పనులు నిర్వహించండి',
       choresBody: 'అందరినీ ఒకే మాటపై ఉంచండి',

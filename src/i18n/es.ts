@@ -568,6 +568,11 @@ export const es: DeepPartial<Messages> = {
   },
   households: {
     intro: 'Comparte tareas, listas y avisos con las personas con quienes vives.',
+    dialogTitle: 'Nuevo hogar',
+    dialogSubtitle: 'Crea un hogar para compartir tareas, listas y anuncios con tu familia o compañeros de piso.',
+    nameLabel: 'Nombre del hogar',
+    nameExamples: 'p. ej. Nuestra casa, Familia, Compañeros de piso',
+    createHousehold: 'Crear hogar',
     feature: {
       chores: 'Gestiona las tareas',
       choresBody: 'Todos en sintonía',
