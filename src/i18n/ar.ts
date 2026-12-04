@@ -529,7 +529,11 @@ export const ar: DeepPartial<Messages> = {
   },
   calendar: {
     new: 'موعد جديد',
-    heroSubtitle: 'خطّط لأيامك وخصّص وقتًا لما يهمّك.',
+    heroSubtitle: 'خطّط وتابع ولا تفوّت ما هو مهم.',
+    week: 'أسبوع',
+    day: 'يوم',
+    dayEmpty: 'لا شيء مخطط لهذا اليوم',
+    pickMonth: 'اختر الشهر',
     thisWeek: 'هذا الأسبوع',
     inMonth: 'في {month}',
     emptyTitle: 'لا شيء قادم',
