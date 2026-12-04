@@ -62,48 +62,46 @@ function Inner() {
 
   return (
     <div>
-      <PageHeader
-        title={t('nav.tasks')}
-        actions={
-          <>
-            <Button variant="secondary" className="!rounded-full" icon={<Tags className="size-4" />} onClick={() => setCatsOpen(true)}>
-              {t('tasks.categories')}
-            </Button>
-            <Button
-              className="!rounded-full"
-              icon={<Plus className="size-4" />}
-              onClick={() => {
-                setForm(emptyTask());
-                setCreating(true);
-              }}
-            >
-              {t('tasks.new')}
-            </Button>
-          </>
-        }
-      />
+      <PageHeader title={t('nav.tasks')} />
 
-      <TasksHero />
+      <TasksHero>
+        {summary.data && (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <StatCard icon={<ListChecks className="size-5" />} tone="brand" label={t('tasks.toDo')} value={summary.data.pending} />
+            <StatCard icon={<Clock className="size-5" />} tone={summary.data.overdue ? 'danger' : 'neutral'} label={t('common.overdue')} value={summary.data.overdue} />
+            <StatCard icon={<BarChart3 className="size-5" />} tone="ok" label={t('tasks.doneThisWeek')} value={summary.data.completedThisWeek} />
+          </div>
+        )}
+      </TasksHero>
 
-      {summary.data && (
-        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <StatCard icon={<ListChecks className="size-5" />} tone="brand" label={t('tasks.toDo')} value={summary.data.pending} />
-          <StatCard icon={<Clock className="size-5" />} tone={summary.data.overdue ? 'danger' : 'neutral'} label={t('common.overdue')} value={summary.data.overdue} />
-          <StatCard icon={<BarChart3 className="size-5" />} tone="ok" label={t('tasks.doneThisWeek')} value={summary.data.completedThisWeek} />
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <PillTabs<Tab>
+          value={tab}
+          onChange={setTab}
+          tabs={[
+            { value: 'mine', label: t('tasks.tabOpen'), icon: ListChecks },
+            ...((households.data?.length ?? 0) > 0 ? [{ value: 'household' as Tab, label: t('tasks.tabHousehold'), icon: Home }] : []),
+            { value: 'shared', label: t('tasks.tabShared'), icon: Users },
+            { value: 'offered', label: t('tasks.tabOffered'), icon: Handshake, count: incoming.data?.length },
+            { value: 'done', label: t('tasks.tabDone'), icon: CheckCircle2 },
+          ]}
+        />
+        <div className="flex gap-2">
+          <Button variant="secondary" className="!rounded-full" icon={<Tags className="size-4" />} onClick={() => setCatsOpen(true)}>
+            {t('tasks.categories')}
+          </Button>
+          <Button
+            className="!rounded-full"
+            icon={<Plus className="size-4" />}
+            onClick={() => {
+              setForm(emptyTask());
+              setCreating(true);
+            }}
+          >
+            {t('tasks.new')}
+          </Button>
         </div>
-      )}
-
-      <PillTabs<Tab>
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: 'mine', label: t('tasks.tabOpen'), icon: ListChecks },
-          ...((households.data?.length ?? 0) > 0 ? [{ value: 'household' as Tab, label: t('tasks.tabHousehold'), icon: Home }] : []),
-          { value: 'shared', label: t('tasks.tabShared'), icon: Users },
-          { value: 'offered', label: t('tasks.tabOffered'), icon: Handshake, count: incoming.data?.length },
-          { value: 'done', label: t('tasks.tabDone'), icon: CheckCircle2 },
-        ]}
-      />
+      </div>
 
       {tab !== 'offered' && (
         <div className="mb-4 flex flex-wrap gap-3">
@@ -211,32 +209,37 @@ function Offered({ items, loading, onDone }: { items?: IncomingAssignment[]; loa
  * shared Card/EmptyState/Tabs primitives. Photo is hotlinked from Pexels (free-to-use, no
  * attribution required by their license) rather than bundled, since it's sourced, not original.
  */
-function TasksHero() {
+function TasksHero({ children }: { children?: React.ReactNode }) {
   const { t } = useI18n();
   return (
-    <div className="relative mb-6 overflow-hidden rounded-3xl">
-      <img
-        src="https://images.pexels.com/photos/7658811/pexels-photo-7658811.jpeg?auto=compress&w=1260&h=750&dpr=1"
-        alt=""
-        aria-hidden
-        className="absolute inset-0 size-full object-cover"
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-[#0c322d]/92 via-[#0c322d]/75 to-[#0c322d]/10" />
-      <div className="relative max-w-lg px-6 py-8 sm:px-10 sm:py-10">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
-          <CheckSquare className="size-3.5" /> {t('nav.tasks')}
-        </span>
-        <h2 className="mt-4 font-display text-[1.7rem] leading-tight font-semibold text-white sm:text-[2.2rem]">
-          {t('tasks.heroTitle')}{' '}
-          <span className="relative inline-block">
-            {t('tasks.heroHighlight')}
-            <svg aria-hidden viewBox="0 0 120 14" className="absolute -bottom-1.5 left-0 h-3 w-full text-[#5cd6c4]">
-              <path d="M2 8c15-8 25 6 40 0s25-8 40 0 25 6 36 0" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
-            </svg>
-          </span>
-        </h2>
-        <p className="mt-2.5 max-w-sm text-sm text-white/85 sm:text-base">{t('tasks.heroSubtitle')}</p>
+    <div className="relative mb-16 sm:mb-14">
+      <div className="overflow-hidden rounded-3xl">
+        <div className="relative">
+          <img
+            src="https://images.pexels.com/photos/7658811/pexels-photo-7658811.jpeg?auto=compress&w=1260&h=750&dpr=1"
+            alt=""
+            aria-hidden
+            className="absolute inset-0 size-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0c322d]/92 via-[#0c322d]/75 to-[#0c322d]/10" />
+          <div className="relative max-w-lg px-6 pt-8 pb-16 sm:px-10 sm:pt-10 sm:pb-20">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+              <CheckSquare className="size-3.5" /> {t('nav.tasks')}
+            </span>
+            <h2 className="mt-4 font-display text-[1.7rem] leading-tight font-semibold text-white sm:text-[2.2rem]">
+              {t('tasks.heroTitle')}{' '}
+              <span className="relative inline-block">
+                {t('tasks.heroHighlight')}
+                <svg aria-hidden viewBox="0 0 120 14" className="absolute -bottom-1.5 left-0 h-3 w-full text-[#5cd6c4]">
+                  <path d="M2 8c15-8 25 6 40 0s25-8 40 0 25 6 36 0" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
+                </svg>
+              </span>
+            </h2>
+            <p className="mt-2.5 max-w-sm text-sm text-white/85 sm:text-base">{t('tasks.heroSubtitle')}</p>
+          </div>
+        </div>
       </div>
+      {children && <div className="absolute inset-x-4 -bottom-12 sm:inset-x-8 sm:-bottom-10">{children}</div>}
     </div>
   );
 }
@@ -276,7 +279,7 @@ function PillTabs<T extends string>({
   onChange: (v: T) => void;
 }) {
   return (
-    <div role="tablist" className="mb-5 flex flex-wrap gap-2">
+    <div role="tablist" className="flex flex-wrap gap-2">
       {tabs.map((tab) => (
         <button
           key={tab.value}
