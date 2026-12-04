@@ -125,10 +125,10 @@ function NavList({ onNavigate, dark }: { onNavigate?: () => void; dark?: boolean
   const sections = useNav();
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="space-y-5">
+    <nav aria-label="Main" className="space-y-4">
       {sections.map((s, i) => (
         <div key={i}>
-          {s.title && <div className={cx('mb-1 px-2.5 text-[0.65rem] font-bold uppercase tracking-[0.12em]', dark ? 'text-white/40' : 'text-muted')}>{s.title}</div>}
+          {s.title && <div className={cx('mb-1 px-2 text-[0.62rem] font-bold uppercase tracking-[0.12em]', dark ? 'text-white/40' : 'text-muted')}>{s.title}</div>}
           <ul className="space-y-0.5">
             {s.items.map((item) => {
               const active = isActive(pathname, item.href);
@@ -140,7 +140,7 @@ function NavList({ onNavigate, dark }: { onNavigate?: () => void; dark?: boolean
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
                     className={cx(
-                      'flex items-center gap-2.5 rounded-xl px-2.5 py-[0.4rem] text-[0.88rem] font-medium transition-colors',
+                      'flex items-center gap-2 rounded-xl px-2 py-[0.32rem] text-[0.84rem] font-medium transition-colors',
                       dark
                         ? active
                           ? 'bg-gradient-to-r from-[#1fbf96] to-[#0e8f74] text-white shadow-[0_4px_12px_-4px_rgb(14_143_116/0.6)]'
@@ -148,7 +148,7 @@ function NavList({ onNavigate, dark }: { onNavigate?: () => void; dark?: boolean
                         : cx(active ? 'bg-brand text-brand-ink' : 'text-ink-2 hover:bg-bg-2 hover:text-ink', item.href === '/help' && !active && 'text-danger'),
                     )}
                   >
-                    <Icon className="size-[1.05rem] shrink-0" />
+                    <Icon className="size-[0.95rem] shrink-0" />
                     {item.label}
                   </Link>
                 </li>
@@ -387,7 +387,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[13rem_1fr]">
       {featureOn('documents') && <InboxWatcher userId={me.id} />}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
         {t('common.skipToContent')}
@@ -395,15 +395,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Sidebar */}
       <aside className="sticky top-0 relative hidden h-dvh flex-col overflow-hidden bg-gradient-to-b from-[#0d5c58] to-[#133b32] lg:flex">
-        <div className="relative z-10 px-5 pt-5 pb-4">
+        <div className="relative z-10 px-4 pt-4 pb-3">
           <Link href="/home" aria-label="LifeSphere home">
             <Logo tone="light" />
           </Link>
         </div>
-        <div className="relative z-10 flex-1 overflow-y-auto px-3 pb-4 scrollbar-thin">
+        <div className="relative z-10 flex-1 overflow-y-auto px-2.5 pb-3 scrollbar-thin">
           <NavList dark />
         </div>
-        <div className="relative z-10 p-3">
+        <div className="relative z-10 p-2.5">
           <UserMenu />
         </div>
         <SidebarLeaves />
