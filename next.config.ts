@@ -18,6 +18,12 @@ const nextConfig: NextConfig = {
   // Pinning this to 1 makes the build run page-data collection serially instead.
   experimental: {
     cpus: 1,
+    // Next 16 defaults to type-checking by spawning a detached `tsc` subprocess (its own
+    // process group, for clean signal-based termination). MilesWeb's shared-hosting container
+    // refuses that spawn outright (`EAGAIN` on every attempt, regardless of load — see
+    // claude/deployment.md), so fall back to the in-process TypeScript compiler API instead.
+    // No behavior change: same type errors are still caught, just checked in-process.
+    useTypeScriptCli: false,
   },
   async headers() {
     return [
