@@ -529,6 +529,12 @@ export const ar: DeepPartial<Messages> = {
   },
   calendar: {
     new: 'موعد جديد',
+    heroSubtitle: 'خطّط لأيامك وخصّص وقتًا لما يهمّك.',
+    thisWeek: 'هذا الأسبوع',
+    inMonth: 'في {month}',
+    emptyTitle: 'لا شيء قادم',
+    emptyBody: 'أضف موعدًا أو زيارة أو مشوارًا وسيظهر هنا.',
+    addEvent: 'إضافة حدث',
     edit: 'تعديل الموعد',
     month: 'الشهر',
     agenda: 'القادم',

@@ -529,6 +529,12 @@ export const mr: DeepPartial<Messages> = {
   },
   calendar: {
     new: 'नवा कार्यक्रम',
+    heroSubtitle: 'तुमच्या दिवसांचे नियोजन करा आणि महत्त्वाच्या गोष्टींसाठी वेळ काढा.',
+    thisWeek: 'या आठवड्यात',
+    inMonth: '{month} मध्ये',
+    emptyTitle: 'पुढे काहीही नाही',
+    emptyBody: 'अपॉइंटमेंट, भेट किंवा काम जोडा, ते इथे दिसेल.',
+    addEvent: 'इव्हेंट जोडा',
     edit: 'कार्यक्रम संपादित करा',
     month: 'महिना',
     agenda: 'पुढील',
