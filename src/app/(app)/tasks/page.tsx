@@ -221,21 +221,21 @@ function TasksHero({ children }: { children?: React.ReactNode }) {
             aria-hidden
             className="absolute inset-0 size-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0c322d]/92 via-[#0c322d]/75 to-[#0c322d]/10" />
+          <div className="absolute inset-0 bg-gradient-to-r from-white/92 via-white/70 to-transparent" />
           <div className="relative max-w-lg px-6 pt-8 pb-16 sm:px-10 sm:pt-10 sm:pb-20">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-white backdrop-blur-sm">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dcf5e8] px-3 py-1 text-xs font-semibold text-[#146c43]">
               <CheckSquare className="size-3.5" /> {t('nav.tasks')}
             </span>
-            <h2 className="mt-4 font-display text-[1.7rem] leading-tight font-semibold text-white sm:text-[2.2rem]">
+            <h2 className="mt-4 font-display text-[1.7rem] leading-tight font-semibold text-ink sm:text-[2.2rem]">
               {t('tasks.heroTitle')}{' '}
               <span className="relative inline-block">
                 {t('tasks.heroHighlight')}
-                <svg aria-hidden viewBox="0 0 120 14" className="absolute -bottom-1.5 left-0 h-3 w-full text-[#5cd6c4]">
+                <svg aria-hidden viewBox="0 0 120 14" className="absolute -bottom-1.5 left-0 h-3 w-full text-[#f2b134]">
                   <path d="M2 8c15-8 25 6 40 0s25-8 40 0 25 6 36 0" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
                 </svg>
               </span>
             </h2>
-            <p className="mt-2.5 max-w-sm text-sm text-white/85 sm:text-base">{t('tasks.heroSubtitle')}</p>
+            <p className="mt-2.5 max-w-sm text-sm text-ink-2 sm:text-base">{t('tasks.heroSubtitle')}</p>
           </div>
         </div>
       </div>
