@@ -424,7 +424,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // The top bar is transparent at the top of the page (so a page's hero photo can show through
   // behind it) and only gets a solid background once content scrolls underneath it.
   // Pages can carry their own sidebar colour (per their design): Reminders is purple, the rest teal.
-  const violet = pathname.startsWith('/reminders') || pathname.startsWith('/calendar');
+  const violet = pathname.startsWith('/reminders') || pathname.startsWith('/calendar') || pathname.startsWith('/households');
+  // Households keeps the purple sidebar but its Get help button runs pink-to-orange like Calendar's.
+  const helpWarm = pathname.startsWith('/calendar') || pathname.startsWith('/households');
   // Calendar's design uses warmer accents (purple-to-orange pill, orange/pink leaves).
   const warm = pathname.startsWith('/calendar');
   const [scrolled, setScrolled] = useState(false);
@@ -514,7 +516,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {unread > 0 && <span aria-hidden className="absolute top-2.5 end-2.5 size-2.5 rounded-full bg-[#e5484d] ring-2 ring-surface" />}
             </Link>
             {featureOn('familycare') && (
-              <Link href="/help" className={cx('ms-1 inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-white sm:px-5', violet ? warm ? 'bg-gradient-to-r from-[#e2329a] to-[#f8a23c] shadow-[0_6px_16px_-8px_rgb(226_50_154/0.8)] hover:brightness-95' : 'bg-gradient-to-r from-[#d42f8f] to-[#f2578b] shadow-[0_6px_16px_-8px_rgb(212_47_143/0.8)] hover:brightness-95' : 'bg-[#c8453f] shadow-[0_6px_16px_-8px_rgb(200_69_63/0.8)] hover:bg-[#b03a35]')}>
+              <Link href="/help" className={cx('ms-1 inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-white sm:px-5', violet ? helpWarm ? 'bg-gradient-to-r from-[#e2329a] to-[#f8a23c] shadow-[0_6px_16px_-8px_rgb(226_50_154/0.8)] hover:brightness-95' : 'bg-gradient-to-r from-[#d42f8f] to-[#f2578b] shadow-[0_6px_16px_-8px_rgb(212_47_143/0.8)] hover:brightness-95' : 'bg-[#c8453f] shadow-[0_6px_16px_-8px_rgb(200_69_63/0.8)] hover:bg-[#b03a35]')}>
                 <LifeBuoy className="size-[1.15rem]" strokeWidth={1.8} />
                 {t('shell.getHelp')}
               </Link>

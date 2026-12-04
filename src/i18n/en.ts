@@ -563,6 +563,16 @@ export const en = {
   },
   households: {
     intro: 'Share chores, lists and announcements with the people you live with.',
+    feature: {
+      chores: 'Manage chores',
+      choresBody: 'Keep everyone aligned',
+      lists: 'Shared lists',
+      listsBody: 'Groceries, essentials & more',
+      announce: 'Announcements',
+      announceBody: 'Keep everyone in the loop',
+      together: 'Family collaboration',
+      togetherBody: 'Plan, share and do together',
+    },
     new: 'New household',
     namePlaceholder: 'e.g. Our home',
     empty: 'No households yet',
