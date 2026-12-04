@@ -67,9 +67,15 @@ function Inner() {
       <TasksHero>
         {summary.data && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <StatCard icon={<ListChecks className="size-5" />} tone="brand" label={t('tasks.toDo')} value={summary.data.pending} />
-            <StatCard icon={<Clock className="size-5" />} tone={summary.data.overdue ? 'danger' : 'neutral'} label={t('common.overdue')} value={summary.data.overdue} />
-            <StatCard icon={<BarChart3 className="size-5" />} tone="ok" label={t('tasks.doneThisWeek')} value={summary.data.completedThisWeek} />
+            <StatCard icon={<ListChecks className="size-5" />} cardBg="bg-[#e8f8ef]" chipBg="bg-[#1f8f66]" label={t('tasks.toDo')} value={summary.data.pending} />
+            <StatCard
+              icon={<Clock className="size-5" />}
+              cardBg={summary.data.overdue ? 'bg-danger-soft' : 'bg-[#fdf0e1]'}
+              chipBg={summary.data.overdue ? 'bg-danger' : 'bg-[#e8893a]'}
+              label={t('common.overdue')}
+              value={summary.data.overdue}
+            />
+            <StatCard icon={<BarChart3 className="size-5" />} cardBg="bg-[#f1edfb]" chipBg="bg-[#7c5cc9]" label={t('tasks.doneThisWeek')} value={summary.data.completedThisWeek} />
           </div>
         )}
       </TasksHero>
@@ -213,30 +219,31 @@ function TasksHero({ children }: { children?: React.ReactNode }) {
   const { t } = useI18n();
   return (
     <div className="relative mb-16 sm:mb-14">
-      <div className="overflow-hidden rounded-3xl">
-        <div className="relative">
+      <div className="flex flex-col overflow-hidden rounded-3xl bg-surface shadow-sm sm:flex-row">
+        <div className="flex flex-1 flex-col justify-center px-6 pt-8 pb-16 sm:px-10 sm:pt-10 sm:pb-20">
+          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#dcf5e8] px-3 py-1 text-xs font-semibold text-[#146c43]">
+            <CheckSquare className="size-3.5" /> {t('nav.tasks')}
+          </span>
+          <h2 className="mt-4 font-display text-[1.7rem] leading-tight font-semibold text-ink sm:text-[2.2rem]">
+            {t('tasks.heroTitle')}{' '}
+            <span className="relative inline-block">
+              {t('tasks.heroHighlight')}
+              <svg aria-hidden viewBox="0 0 120 14" className="absolute -bottom-1.5 left-0 h-3 w-full text-[#f2b134]">
+                <path d="M2 8c15-8 25 6 40 0s25-8 40 0 25 6 36 0" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
+              </svg>
+            </span>
+          </h2>
+          <p className="mt-2.5 max-w-sm text-sm text-ink-2 sm:text-base">{t('tasks.heroSubtitle')}</p>
+        </div>
+        {/* Photo panel: shown at full clarity, no wash/overlay over it — a separate zone next to
+         *  the text, not a background behind it, so it stays as vivid as the mockup's. */}
+        <div className="relative h-48 shrink-0 sm:h-auto sm:w-[42%] sm:min-w-[260px]">
           <img
             src="https://images.pexels.com/photos/7658811/pexels-photo-7658811.jpeg?auto=compress&w=1260&h=750&dpr=1"
             alt=""
             aria-hidden
             className="absolute inset-0 size-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-white/92 via-white/70 to-transparent" />
-          <div className="relative max-w-lg px-6 pt-8 pb-16 sm:px-10 sm:pt-10 sm:pb-20">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dcf5e8] px-3 py-1 text-xs font-semibold text-[#146c43]">
-              <CheckSquare className="size-3.5" /> {t('nav.tasks')}
-            </span>
-            <h2 className="mt-4 font-display text-[1.7rem] leading-tight font-semibold text-ink sm:text-[2.2rem]">
-              {t('tasks.heroTitle')}{' '}
-              <span className="relative inline-block">
-                {t('tasks.heroHighlight')}
-                <svg aria-hidden viewBox="0 0 120 14" className="absolute -bottom-1.5 left-0 h-3 w-full text-[#f2b134]">
-                  <path d="M2 8c15-8 25 6 40 0s25-8 40 0 25 6 36 0" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
-                </svg>
-              </span>
-            </h2>
-            <p className="mt-2.5 max-w-sm text-sm text-ink-2 sm:text-base">{t('tasks.heroSubtitle')}</p>
-          </div>
         </div>
       </div>
       {children && <div className="absolute inset-x-4 -bottom-12 sm:inset-x-8 sm:-bottom-10">{children}</div>}
@@ -244,23 +251,21 @@ function TasksHero({ children }: { children?: React.ReactNode }) {
   );
 }
 
-const statTones = {
-  brand: { bg: 'bg-brand-soft', fg: 'text-brand', blob: 'bg-brand-soft' },
-  danger: { bg: 'bg-danger-soft', fg: 'text-danger', blob: 'bg-danger-soft' },
-  ok: { bg: 'bg-ok-soft', fg: 'text-ok', blob: 'bg-ok-soft' },
-  neutral: { bg: 'bg-bg-2', fg: 'text-ink-2', blob: 'bg-bg-2' },
-} as const;
-
-function StatCard({ icon, label, value, tone }: { icon: React.ReactNode; label: React.ReactNode; value: React.ReactNode; tone: keyof typeof statTones }) {
-  const c = statTones[tone];
+/**
+ * Tint colors are hard-coded per card (not the shared --brand/--danger/--ok tokens) so the three
+ * cards read as three distinct pastel hues (mint/peach/lavender), matching the mockup — the
+ * shared tokens don't have a purple, and reusing brand+ok alone made two of the three cards look
+ * almost the same shade of green. Page-local, same reasoning as the logo's own hard-coded colors.
+ */
+function StatCard({ icon, cardBg, chipBg, label, value }: { icon: React.ReactNode; cardBg: string; chipBg: string; label: React.ReactNode; value: React.ReactNode }) {
   return (
-    <div className="card relative overflow-hidden px-4 py-3.5">
-      <div aria-hidden className={cx('absolute -top-5 -right-5 size-20 rounded-full opacity-60', c.blob)} />
+    <div className={cx('relative overflow-hidden rounded-2xl px-4 py-3.5 shadow-sm', cardBg)}>
+      <div aria-hidden className="absolute -top-5 -right-5 size-20 rounded-full bg-white/35" />
       <div className="relative flex items-center gap-3">
-        <div className={cx('flex size-11 shrink-0 items-center justify-center rounded-xl', c.bg, c.fg)}>{icon}</div>
+        <div className={cx('flex size-11 shrink-0 items-center justify-center rounded-xl text-white', chipBg)}>{icon}</div>
         <div className="min-w-0">
           <div className="text-2xl font-bold tabular-nums text-ink">{value}</div>
-          <div className="truncate text-sm text-muted">{label}</div>
+          <div className="truncate text-sm text-ink-2">{label}</div>
         </div>
       </div>
     </div>
