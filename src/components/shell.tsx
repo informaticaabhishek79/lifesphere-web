@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, Handshake, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PartyPopper, PiggyBank, Plane, Receipt, Search, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
+import { Bell, BookOpen, Bot, Boxes, CalendarDays, CheckSquare, ChevronDown, ClipboardList, Compass, FolderOpen, Globe, Hammer, Handshake, HeartHandshake, HeartPulse, Home, Inbox, Landmark, LifeBuoy, LogOut, Mail, Menu, MessagesSquare, Mic, PartyPopper, PiggyBank, Plane, Receipt, Search, Settings, Share2, Shield, ShieldCheck, ShoppingCart, Sparkles, Store, TimerReset, UserRound, Users, X } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useSession } from '@/lib/session';
 import type { Feature } from '@/lib/types';
@@ -233,6 +233,9 @@ function UserMenu() {
         <div className="truncate text-sm font-semibold">{me.profile.displayName}</div>
         <div className="truncate text-xs text-muted"><bdi dir="ltr">{me.phoneMasked ?? me.emailMasked}</bdi></div>
       </div>
+      <Link href="/settings" className="rounded-lg p-1.5 text-muted hover:bg-bg-2 hover:text-ink" aria-label={t('nav.settings')} title={t('nav.settings')}>
+        <Settings className="size-4" />
+      </Link>
       <button type="button" onClick={signOut} className="rounded-lg p-1.5 text-muted hover:bg-bg-2 hover:text-ink" aria-label={t('common.signOut')} title={t('common.signOut')}>
         <LogOut className="size-4" />
       </button>
@@ -420,6 +423,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <NavSearch />
             </div>
             <LanguageSwitch />
+            {me.preferences.socialEnabled && (
+              <Link href="/discover" className="rounded-lg p-2 text-ink-2 hover:bg-bg-2" aria-label={t('nav.discover')} title={t('nav.discover')}>
+                <Sparkles className="size-5" />
+              </Link>
+            )}
             {featureOn('assistant') && (
               <Link href="/voice?listen=1" className="rounded-lg p-2 text-ink-2 hover:bg-bg-2" aria-label={t('nav.voice')} title={t('nav.voice')}>
                 <Mic className="size-5" />
