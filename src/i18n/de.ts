@@ -568,6 +568,11 @@ export const de: DeepPartial<Messages> = {
   },
   households: {
     intro: 'Teile Hausarbeiten, Listen und Ankündigungen mit den Menschen, mit denen du lebst.',
+    dialogTitle: 'Neuer Haushalt',
+    dialogSubtitle: 'Erstelle einen Haushalt, um Aufgaben, Listen und Ankündigungen mit Familie oder Mitbewohnern zu teilen.',
+    nameLabel: 'Name des Haushalts',
+    nameExamples: 'z. B. Unser Zuhause, Familie, WG',
+    createHousehold: 'Haushalt erstellen',
     feature: {
       chores: 'Aufgaben verteilen',
       choresBody: 'Alle auf dem gleichen Stand',

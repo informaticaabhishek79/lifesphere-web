@@ -568,6 +568,11 @@ export const fr: DeepPartial<Messages> = {
   },
   households: {
     intro: 'Partagez tâches, listes et annonces avec les personnes qui vivent avec vous.',
+    dialogTitle: 'Nouveau foyer',
+    dialogSubtitle: 'Créez un foyer pour partager tâches, listes et annonces avec votre famille ou vos colocataires.',
+    nameLabel: 'Nom du foyer',
+    nameExamples: 'ex. Notre maison, Famille, Colocs',
+    createHousehold: 'Créer le foyer',
     feature: {
       chores: 'Gérer les tâches',
       choresBody: 'Tout le monde sur la même longueur d’onde',

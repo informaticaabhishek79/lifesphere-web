@@ -563,6 +563,11 @@ export const en = {
   },
   households: {
     intro: 'Share chores, lists and announcements with the people you live with.',
+    dialogTitle: 'New Household',
+    dialogSubtitle: 'Create a household to share chores, lists and announcements with your family or housemates.',
+    nameLabel: 'Household name',
+    nameExamples: 'e.g. Our home, Family, Flatmates',
+    createHousehold: 'Create Household',
     feature: {
       chores: 'Manage chores',
       choresBody: 'Keep everyone aligned',

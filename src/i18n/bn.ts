@@ -568,6 +568,11 @@ export const bn: DeepPartial<Messages> = {
   },
   households: {
     intro: 'যাঁদের সঙ্গে থাকেন, তাঁদের সঙ্গে ঘরের কাজ, তালিকা ও ঘোষণা শেয়ার করুন।',
+    dialogTitle: 'নতুন পরিবার',
+    dialogSubtitle: 'পরিবার বা একসাথে থাকা মানুষদের সঙ্গে কাজ, তালিকা ও ঘোষণা শেয়ার করতে একটি পরিবার তৈরি করুন।',
+    nameLabel: 'পরিবারের নাম',
+    nameExamples: 'যেমন আমাদের বাড়ি, পরিবার, ফ্ল্যাটমেট',
+    createHousehold: 'পরিবার তৈরি করুন',
     feature: {
       chores: 'কাজ ভাগ করুন',
       choresBody: 'সবাইকে এক সুরে রাখুন',

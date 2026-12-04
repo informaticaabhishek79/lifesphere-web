@@ -568,6 +568,11 @@ export const ar: DeepPartial<Messages> = {
   },
   households: {
     intro: 'شارك المهام والقوائم والإعلانات مع من يعيشون معك.',
+    dialogTitle: 'منزل جديد',
+    dialogSubtitle: 'أنشئ منزلًا لمشاركة المهام والقوائم والإعلانات مع عائلتك أو من يسكن معك.',
+    nameLabel: 'اسم المنزل',
+    nameExamples: 'مثل: بيتنا، العائلة، زملاء السكن',
+    createHousehold: 'إنشاء المنزل',
     feature: {
       chores: 'إدارة المهام المنزلية',
       choresBody: 'أبقِ الجميع على وفاق',
