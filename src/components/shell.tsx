@@ -12,12 +12,12 @@ import { LOCALES, useI18n, type Locale } from '@/i18n';
 import { Logo } from './brand';
 import { InboxWatcher } from './inbox-watcher';
 import { InstallBanner } from './install-app';
-import { Avatar, cx } from './ui';
+import { cx } from './ui';
 
 interface NavItem {
   href: string;
   label: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
   feature?: Feature;
 }
 
@@ -27,7 +27,7 @@ function useNav() {
   const sections: { title?: string; items: NavItem[] }[] = [
     { items: [{ href: '/home', label: t('nav.home'), icon: Home }] },
     {
-      title: t('nav.sectionLife'),
+      // No visible title: Home + this group read as one list in the sidebar (per the design).
       items: [
         { href: '/tasks', label: t('nav.tasks'), icon: CheckSquare, feature: 'lifeos' },
         { href: '/reminders', label: t('nav.reminders'), icon: TimerReset, feature: 'lifeos' },
@@ -117,6 +117,9 @@ function useNav() {
     .filter((s) => s.items.length > 0);
 }
 
+/** Round white icon button used in the top bar. */
+const topIcon = 'flex size-11 shrink-0 items-center justify-center rounded-full bg-surface/95 text-ink shadow-[0_4px_16px_-6px_rgb(16_40_35/0.22)] hover:bg-surface';
+
 function isActive(pathname: string, href: string) {
   return href === '/home' ? pathname === '/home' : pathname === href || pathname.startsWith(`${href}/`);
 }
@@ -125,11 +128,12 @@ function NavList({ onNavigate, dark }: { onNavigate?: () => void; dark?: boolean
   const sections = useNav();
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="space-y-4">
+    <nav aria-label="Main">
       {sections.map((s, i) => (
-        <div key={i}>
-          {s.title && <div className={cx('mb-1 px-2 text-[0.62rem] font-bold uppercase tracking-[0.12em]', dark ? 'text-white/40' : 'text-muted')}>{s.title}</div>}
-          <ul className="space-y-0.5">
+        // Titled sections start with a thin divider; untitled ones continue the list above them.
+        <div key={i} className={cx(i > 0 && (s.title ? cx('mt-3 border-t pt-3', dark ? 'border-white/12' : 'border-line') : 'mt-1'))}>
+          {s.title && <div className={cx('mb-1.5 px-3.5 text-[0.68rem] font-semibold uppercase tracking-[0.14em]', dark ? 'text-white/80' : 'text-muted')}>{s.title}</div>}
+          <ul className="space-y-1">
             {s.items.map((item) => {
               const active = isActive(pathname, item.href);
               const Icon = item.icon;
@@ -140,15 +144,16 @@ function NavList({ onNavigate, dark }: { onNavigate?: () => void; dark?: boolean
                     onClick={onNavigate}
                     aria-current={active ? 'page' : undefined}
                     className={cx(
-                      'flex items-center gap-2 rounded-xl px-2 py-[0.32rem] text-[0.84rem] font-medium transition-colors',
+                      'flex items-center gap-3 rounded-full px-3.5 text-[0.92rem] font-medium transition-colors',
+                      s.title ? 'py-1.5' : 'py-2',
                       dark
                         ? active
-                          ? 'bg-gradient-to-r from-[#1fbf96] to-[#0e8f74] text-white shadow-[0_4px_12px_-4px_rgb(14_143_116/0.6)]'
-                          : cx('text-white/75 hover:bg-white/10 hover:text-white', item.href === '/help' && '!text-[#ffb4a8]')
+                          ? 'bg-gradient-to-r from-[#1b9a7f] via-[#62ad88] to-[#d8c37f] text-white shadow-[0_6px_16px_-8px_rgb(0_0_0/0.5)]'
+                          : cx('text-white/90 hover:bg-white/10 hover:text-white', item.href === '/help' && '!text-[#ffb4a8]')
                         : cx(active ? 'bg-brand text-brand-ink' : 'text-ink-2 hover:bg-bg-2 hover:text-ink', item.href === '/help' && !active && 'text-danger'),
                     )}
                   >
-                    <Icon className="size-[0.95rem] shrink-0" />
+                    <Icon className="size-[1.2rem] shrink-0" strokeWidth={1.8} />
                     {item.label}
                   </Link>
                 </li>
@@ -184,8 +189,8 @@ function LanguageSwitch() {
   const qc = useQueryClient();
   const current = LOCALES.find((l) => l.code === locale);
   return (
-    <label className="relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1.5 text-sm font-semibold text-ink-2 focus-within:ring-2 focus-within:ring-brand/40 hover:bg-bg-2">
-      <Globe className="size-4 shrink-0" aria-hidden />
+    <label className="relative flex h-11 shrink-0 cursor-pointer items-center gap-2 rounded-full bg-surface/95 px-3 text-sm font-semibold text-ink shadow-[0_4px_16px_-6px_rgb(16_40_35/0.22)] focus-within:ring-2 focus-within:ring-brand/40 hover:bg-surface sm:px-4">
+      <Globe className="size-[1.15rem] shrink-0" strokeWidth={1.8} aria-hidden />
       <span aria-hidden className="sm:hidden">{locale.toUpperCase()}</span>
       <span aria-hidden className="hidden max-w-[8rem] truncate sm:inline">{current?.label}</span>
       <ChevronDown className="size-3.5 shrink-0 opacity-70" aria-hidden />
@@ -211,11 +216,28 @@ function LanguageSwitch() {
   );
 }
 
-function UserMenu() {
+/** Account card. Only a gear is visible (per the design); it opens a small menu holding Settings
+ *  and Sign out, so signing out is still one click away rather than removed. */
+function UserMenu({ dark }: { dark?: boolean }) {
   const { me } = useSession();
   const { t } = useI18n();
   const router = useRouter();
   const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const boxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent) => {
+      if (boxRef.current && !boxRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
   const signOut = async () => {
     try {
       await api.post('/v1/auth/logout');
@@ -226,19 +248,43 @@ function UserMenu() {
     router.replace('/sign-in');
     router.refresh();
   };
+  const initial = [...(me.profile.displayName ?? '?').trim()][0]?.toUpperCase() ?? '?';
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2.5">
-      <Avatar name={me.profile.displayName} size="sm" />
-      <div className="min-w-0 flex-1">
-        <div className="truncate text-sm font-semibold">{me.profile.displayName}</div>
-        <div className="truncate text-xs text-muted"><bdi dir="ltr">{me.phoneMasked ?? me.emailMasked}</bdi></div>
+    <div ref={boxRef} className="relative">
+      <div className={cx('flex items-center gap-3 rounded-2xl border px-3 py-3', dark ? 'border-white/25 bg-white/10 backdrop-blur-sm' : 'border-line bg-surface')}>
+        <span aria-hidden className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[#fbe3a8] text-base font-bold text-[#4a3b12]">
+          {initial}
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className={cx('truncate text-[0.92rem] font-semibold', dark ? 'text-white' : 'text-ink')}>{me.profile.displayName}</div>
+          <div className={cx('truncate text-xs', dark ? 'text-white/75' : 'text-muted')}>
+            <bdi dir="ltr">{me.phoneMasked ?? me.emailMasked}</bdi>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={t('nav.settings')}
+          title={t('nav.settings')}
+          className={cx('rounded-full p-1.5', dark ? 'text-white hover:bg-white/15' : 'text-ink-2 hover:bg-bg-2')}
+        >
+          <Settings className="size-5" strokeWidth={1.8} />
+        </button>
       </div>
-      <Link href="/settings" className="rounded-lg p-1.5 text-muted hover:bg-bg-2 hover:text-ink" aria-label={t('nav.settings')} title={t('nav.settings')}>
-        <Settings className="size-4" />
-      </Link>
-      <button type="button" onClick={signOut} className="rounded-lg p-1.5 text-muted hover:bg-bg-2 hover:text-ink" aria-label={t('common.signOut')} title={t('common.signOut')}>
-        <LogOut className="size-4" />
-      </button>
+      {open && (
+        <div role="menu" className="absolute end-0 bottom-[calc(100%+0.5rem)] z-50 w-48 overflow-hidden rounded-xl border border-line bg-surface py-1.5 shadow-lg">
+          <Link role="menuitem" href="/settings" onClick={() => setOpen(false)} className="flex items-center gap-2.5 px-3.5 py-2 text-sm font-medium text-ink hover:bg-bg-2">
+            <Settings className="size-4 text-muted" />
+            {t('nav.settings')}
+          </Link>
+          <button role="menuitem" type="button" onClick={signOut} className="flex w-full items-center gap-2.5 px-3.5 py-2 text-start text-sm font-medium text-ink hover:bg-bg-2">
+            <LogOut className="size-4 text-muted" />
+            {t('common.signOut')}
+          </button>
+        </div>
+      )}
     </div>
   );
 }
@@ -252,11 +298,18 @@ function SidebarLeaves() {
       aria-hidden
       viewBox="0 0 280 220"
       preserveAspectRatio="xMinYMax slice"
-      className="pointer-events-none absolute inset-x-0 bottom-0 h-44 w-full opacity-90"
+      className="pointer-events-none absolute inset-x-0 bottom-0 h-36 w-full opacity-90"
     >
-      <path d="M-20 220c10-60 50-100 110-104 14-1 18 14 6 20-46 22-70 50-78 84Z" fill="#1fbf96" fillOpacity="0.22" />
-      <path d="M-10 220c6-86 56-132 128-130 16 0 18 16 4 21-64 23-98 58-110 109Z" fill="#8fe3c9" fillOpacity="0.16" />
-      <path d="M40 220c22-44 58-66 96-64 12 1 13 13 3 18-34 17-56 26-78 46Z" fill="#f3c34e" fillOpacity="0.14" />
+      {/* soft light glow behind the account card */}
+      <ellipse cx="140" cy="200" rx="170" ry="70" fill="#3fbf8f" fillOpacity="0.18" />
+      {/* left leaf cluster */}
+      <path d="M-6 150C12 118 44 104 74 110 60 138 30 156-6 150Z" fill="#6cc46e" fillOpacity="0.85" />
+      <path d="M-10 182C8 150 40 140 66 148 50 172 20 188-10 182Z" fill="#4fae5e" fillOpacity="0.9" />
+      <path d="M10 128C24 100 50 86 76 88 66 112 42 128 10 128Z" fill="#9fd77b" fillOpacity="0.7" />
+      {/* right leaf cluster */}
+      <path d="M286 150C268 118 236 104 206 110 220 138 250 156 286 150Z" fill="#6cc46e" fillOpacity="0.85" />
+      <path d="M290 182C272 150 240 140 214 148 230 172 260 188 290 182Z" fill="#4fae5e" fillOpacity="0.9" />
+      <path d="M270 126C256 100 232 88 208 90 218 112 240 126 270 126Z" fill="#c4e07f" fillOpacity="0.65" />
     </svg>
   );
 }
@@ -307,8 +360,8 @@ function NavSearch() {
   }
 
   return (
-    <div ref={boxRef} className="relative hidden w-full max-w-sm sm:block">
-      <Search className="pointer-events-none absolute top-1/2 start-3 size-4 -translate-y-1/2 text-muted" aria-hidden />
+    <div ref={boxRef} className="relative hidden w-full max-w-md sm:block">
+      <Search className="pointer-events-none absolute top-1/2 start-4 size-[1.15rem] -translate-y-1/2 text-ink-2" strokeWidth={1.8} aria-hidden />
       <input
         ref={inputRef}
         type="search"
@@ -323,9 +376,9 @@ function NavSearch() {
         }}
         placeholder={t('shell.searchPlaceholder')}
         aria-label={t('shell.searchPlaceholder')}
-        className="h-10 w-full rounded-xl border border-line bg-surface ps-9 pe-14 text-sm placeholder:text-muted focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15"
+        className="h-11 w-full rounded-full border border-white/70 bg-surface/95 ps-11 pe-20 text-sm shadow-[0_4px_16px_-6px_rgb(16_40_35/0.22)] placeholder:text-ink-2 focus:border-brand focus:outline-none focus:ring-3 focus:ring-brand/15"
       />
-      <kbd className="pointer-events-none absolute top-1/2 end-2.5 -translate-y-1/2 rounded-md border border-line bg-bg-2 px-1.5 py-0.5 text-[0.7rem] font-semibold text-muted">Ctrl K</kbd>
+      <kbd className="pointer-events-none absolute top-1/2 end-2.5 -translate-y-1/2 rounded-lg bg-bg-2 px-2 py-1 font-sans text-xs font-semibold text-ink">Ctrl K</kbd>
       {open && results.length > 0 && (
         <ul className="absolute inset-x-0 top-[calc(100%+0.4rem)] z-40 overflow-hidden rounded-xl border border-line bg-surface py-1.5 shadow-lg">
           {results.map((r) => {
@@ -362,6 +415,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setDrawer(false);
   }, [pathname]);
 
+  // The top bar is transparent at the top of the page (so a page's hero photo can show through
+  // behind it) and only gets a solid background once content scrolls underneath it.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
   const bottom = [
     { href: '/home', label: t('nav.home'), icon: Home },
     ...(featureOn('lifeos') ? [{ href: '/tasks', label: t('nav.tasks'), icon: CheckSquare }] : []),
@@ -387,61 +450,61 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[13rem_1fr]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[14rem_1fr]">
       {featureOn('documents') && <InboxWatcher userId={me.id} />}
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:start-2 focus:z-50 focus:rounded-lg focus:bg-surface focus:px-4 focus:py-2">
         {t('common.skipToContent')}
       </a>
 
       {/* Sidebar */}
-      <aside className="sticky top-0 relative hidden h-dvh flex-col overflow-hidden bg-gradient-to-b from-[#0d5c58] to-[#133b32] lg:flex">
-        <div className="relative z-10 px-4 pt-4 pb-3">
+      <aside className="sticky top-0 relative hidden h-dvh flex-col overflow-hidden bg-gradient-to-b from-[#0f5b53] via-[#0d4f47] to-[#0b4a3c] lg:flex">
+        <div className="relative z-10 px-6 pt-6 pb-5">
           <Link href="/home" aria-label="LifeSphere home">
             <Logo tone="light" />
           </Link>
         </div>
-        <div className="relative z-10 flex-1 overflow-y-auto px-2.5 pb-3 scrollbar-thin">
+        <div className="relative z-10 flex-1 overflow-y-auto px-3.5 pb-4 scrollbar-thin">
           <NavList dark />
         </div>
-        <div className="relative z-10 p-2.5">
-          <UserMenu />
+        <div className="relative z-10 px-3.5 pt-2 pb-3.5">
+          <UserMenu dark />
         </div>
         <SidebarLeaves />
       </aside>
 
-      <div className="flex min-w-0 flex-col">
+      {/* `relative isolate` so a page can place a full-bleed backdrop (e.g. the Tasks hero photo)
+       *  behind both the top bar and its own content. */}
+      <div className="relative isolate flex min-w-0 flex-col">
         {/* Top bar */}
-        <header className="sticky top-0 z-30 border-b border-line bg-bg/90 backdrop-blur">
-          <div className="flex h-15 items-center gap-1 px-3 sm:gap-2 sm:px-6">
-            <button type="button" className="rounded-lg p-2 text-ink-2 hover:bg-bg-2 lg:hidden" onClick={() => setDrawer(true)} aria-label={t('common.menu')}>
+        <header className={cx('sticky top-0 z-30 transition-colors', scrolled ? 'border-b border-line bg-bg/85 backdrop-blur' : 'border-b border-transparent bg-transparent')}>
+          <div className="flex h-[4.5rem] items-center gap-1.5 px-3 sm:gap-2.5 sm:px-6 lg:px-8">
+            <button type="button" className="flex size-11 items-center justify-center rounded-full bg-surface/95 text-ink shadow-[0_4px_16px_-6px_rgb(16_40_35/0.22)] lg:hidden" onClick={() => setDrawer(true)} aria-label={t('common.menu')}>
               <Menu className="size-5" />
             </button>
             <Link href="/home" className="hidden sm:block lg:hidden" aria-label="LifeSphere home">
               <Logo withWord={false} />
             </Link>
-            <div className="flex flex-1 justify-center px-2 sm:justify-start">
+            <div className="flex flex-1 justify-center px-1 sm:justify-start">
               <NavSearch />
             </div>
             <LanguageSwitch />
             {me.preferences.socialEnabled && (
-              <Link href="/discover" className="rounded-lg p-2 text-ink-2 hover:bg-bg-2" aria-label={t('nav.discover')} title={t('nav.discover')}>
-                <Sparkles className="size-5" />
+              <Link href="/discover" className={cx(topIcon, 'max-sm:hidden')} aria-label={t('nav.discover')} title={t('nav.discover')}>
+                <Sparkles className="size-5" strokeWidth={1.8} />
               </Link>
             )}
             {featureOn('assistant') && (
-              <Link href="/voice?listen=1" className="rounded-lg p-2 text-ink-2 hover:bg-bg-2" aria-label={t('nav.voice')} title={t('nav.voice')}>
-                <Mic className="size-5" />
+              <Link href="/voice?listen=1" className={cx(topIcon, 'max-sm:hidden')} aria-label={t('nav.voice')} title={t('nav.voice')}>
+                <Mic className="size-5" strokeWidth={1.8} />
               </Link>
             )}
-            <Link href="/notifications" className="relative rounded-lg p-2 text-ink-2 hover:bg-bg-2" aria-label={`${t('nav.notifications')}${unread ? ` (${t('shell.unread', { count: unread })})` : ''}`}>
-              <Bell className="size-5" />
-              {unread > 0 && (
-                <span className="absolute top-1 end-1 flex min-w-[1.1rem] items-center justify-center rounded-full bg-accent px-1 text-[0.65rem] font-bold text-white">{unread > 99 ? '99+' : unread}</span>
-              )}
+            <Link href="/notifications" className={cx(topIcon, 'relative')} aria-label={`${t('nav.notifications')}${unread ? ` (${t('shell.unread', { count: unread })})` : ''}`}>
+              <Bell className="size-5" strokeWidth={1.8} />
+              {unread > 0 && <span aria-hidden className="absolute top-2.5 end-2.5 size-2.5 rounded-full bg-[#e5484d] ring-2 ring-surface" />}
             </Link>
             {featureOn('familycare') && (
-              <Link href="/help" className="ms-1 inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-danger px-3 text-sm sm:px-4 font-bold text-white shadow-sm hover:bg-danger-hover">
-                <LifeBuoy className="size-4" />
+              <Link href="/help" className="ms-1 inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[#c8453f] px-4 text-sm font-semibold text-white shadow-[0_6px_16px_-8px_rgb(200_69_63/0.8)] hover:bg-[#b03a35] sm:px-5">
+                <LifeBuoy className="size-[1.15rem]" strokeWidth={1.8} />
                 {t('shell.getHelp')}
               </Link>
             )}
@@ -456,7 +519,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </header>
 
-        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
+        <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-4 pb-28 sm:px-6 lg:px-8 lg:pt-5 lg:pb-12">
           {pathname === '/home' && <InstallBanner />}
           {children}
         </main>

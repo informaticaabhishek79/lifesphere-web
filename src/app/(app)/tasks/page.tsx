@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { BarChart3, CheckCircle2, CheckSquare, Clock, Handshake, Home, ListChecks, Plus, Repeat, Search, Tags, Trash2, Users } from 'lucide-react';
+import { CheckCircle2, CheckSquare, ChevronDown, Handshake, Home, Plus, Repeat, Search, Tags, Trash2, Users } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAction, usePaged } from '@/lib/hooks';
 import { useHouseholds, useTaskCategories } from '@/lib/data';
 import { useSession } from '@/lib/session';
 import type { IncomingAssignment, Task, TaskCategory } from '@/lib/types';
 import { useI18n } from '@/i18n';
-import { Badge, Button, cx, ErrorNotice, IconButton, LoadingBlock, LoadMore, PageHeader } from '@/components/ui';
+import { Badge, Button, cx, ErrorNotice, IconButton, LoadingBlock, LoadMore } from '@/components/ui';
 import { Input, Select } from '@/components/form';
 import { FormDialog, useConfirm, useToast } from '@/components/dialog';
 import { PriorityBadge } from '@/components/status';
@@ -60,69 +60,70 @@ function Inner() {
     qc.invalidateQueries({ queryKey: ['dashboard'] });
   };
 
+  const showFilters = tab !== 'offered' && (list.items.length > 0 || !!q || !!categoryId || !!householdId);
+
   return (
     <div>
-      <PageHeader title={t('nav.tasks')} />
+      <TasksBackdrop />
+      {/* Content sits above the full-bleed backdrop. */}
+      <div className="relative z-10">
+        <TasksHero />
 
-      <TasksHero>
         {summary.data && (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <StatCard icon={<ListChecks className="size-5" />} cardBg="bg-[#e8f8ef]" chipBg="bg-[#1f8f66]" label={t('tasks.toDo')} value={summary.data.pending} />
-            <StatCard
-              icon={<Clock className="size-5" />}
-              cardBg={summary.data.overdue ? 'bg-danger-soft' : 'bg-[#fdf0e1]'}
-              chipBg={summary.data.overdue ? 'bg-danger' : 'bg-[#e8893a]'}
-              label={t('common.overdue')}
-              value={summary.data.overdue}
-            />
-            <StatCard icon={<BarChart3 className="size-5" />} cardBg="bg-[#f1edfb]" chipBg="bg-[#7c5cc9]" label={t('tasks.doneThisWeek')} value={summary.data.completedThisWeek} />
+          <div className="mb-6 grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+            <StatCard tone="mint" icon={<ClipboardIcon />} label={t('tasks.toDo')} value={summary.data.pending} decoration={<CardLeaves />} />
+            <StatCard tone="peach" icon={<ClockIcon />} label={t('common.overdue')} value={summary.data.overdue} alert={summary.data.overdue > 0} />
+            <StatCard tone="lavender" icon={<BarsIcon />} label={t('tasks.doneThisWeek')} value={summary.data.completedThisWeek} />
           </div>
         )}
-      </TasksHero>
 
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <PillTabs<Tab>
-          value={tab}
-          onChange={setTab}
-          tabs={[
-            { value: 'mine', label: t('tasks.tabOpen'), icon: ListChecks },
-            ...((households.data?.length ?? 0) > 0 ? [{ value: 'household' as Tab, label: t('tasks.tabHousehold'), icon: Home }] : []),
-            { value: 'shared', label: t('tasks.tabShared'), icon: Users },
-            { value: 'offered', label: t('tasks.tabOffered'), icon: Handshake, count: incoming.data?.length },
-            { value: 'done', label: t('tasks.tabDone'), icon: CheckCircle2 },
-          ]}
-        />
-        <div className="flex gap-2">
-          <Button variant="secondary" className="!rounded-full" icon={<Tags className="size-4" />} onClick={() => setCatsOpen(true)}>
-            {t('tasks.categories')}
-          </Button>
-          <Button
-            className="!rounded-full"
-            icon={<Plus className="size-4" />}
-            onClick={() => {
-              setForm(emptyTask());
-              setCreating(true);
-            }}
-          >
-            {t('tasks.new')}
-          </Button>
-        </div>
-      </div>
-
-      {tab !== 'offered' && (
-        <div className="mb-4 flex flex-wrap gap-3">
-          <div className="relative min-w-[14rem] flex-1">
-            <Search className="pointer-events-none absolute top-3.5 start-3 size-4 text-muted" />
-            <Input aria-label={t('common.search')} placeholder={t('common.search')} value={q} onChange={(e) => setQ(e.target.value)} className="ps-9" />
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <PillTabs<Tab>
+            value={tab}
+            onChange={setTab}
+            tabs={[
+              { value: 'mine', label: t('tasks.tabOpen'), icon: CheckSquare },
+              ...((households.data?.length ?? 0) > 0 ? [{ value: 'household' as Tab, label: t('tasks.tabHousehold'), icon: Home }] : []),
+              { value: 'shared', label: t('tasks.tabShared'), icon: Users },
+              { value: 'offered', label: t('tasks.tabOffered'), icon: Handshake, count: incoming.data?.length },
+              { value: 'done', label: t('tasks.tabDone'), icon: CheckCircle2 },
+            ]}
+          />
+          <div className="flex gap-2.5">
+            <button type="button" onClick={() => setCatsOpen(true)} className={cx(pill, pillWhite)}>
+              <Tags className="size-[1.1rem]" strokeWidth={1.8} />
+              {t('tasks.categories')}
+              <ChevronDown className="size-4 opacity-70" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setForm(emptyTask());
+                setCreating(true);
+              }}
+              className={cx(pill, pillDark)}
+            >
+              <Plus className="size-[1.15rem]" strokeWidth={2} />
+              {t('tasks.new')}
+            </button>
           </div>
-          {tab === 'household' && (households.data?.length ?? 0) > 1 && (
-            <Select aria-label={t('nav.households')} value={householdId} onChange={(e) => setHouseholdId(e.target.value)} placeholder={t('common.all')} options={(households.data ?? []).map((h) => ({ value: h.id, label: h.name }))} fieldClassName="w-48" />
-          )}
-          {(categories.data?.length ?? 0) > 0 && (
-            <Select aria-label={t('common.category')} value={categoryId} onChange={(e) => setCategoryId(e.target.value)} placeholder={t('tasks.allCategories')} options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))} fieldClassName="w-48" />
-          )}
         </div>
-      )}
+
+        {/* Search/filters only appear once there is something to search, so the empty page stays clean. */}
+        {showFilters && (
+          <div className="mb-4 flex flex-wrap gap-3">
+            <div className="relative min-w-[14rem] flex-1">
+              <Search className="pointer-events-none absolute top-3.5 start-3 size-4 text-muted" />
+              <Input aria-label={t('common.search')} placeholder={t('common.search')} value={q} onChange={(e) => setQ(e.target.value)} className="ps-9" />
+            </div>
+            {tab === 'household' && (households.data?.length ?? 0) > 1 && (
+              <Select aria-label={t('nav.households')} value={householdId} onChange={(e) => setHouseholdId(e.target.value)} placeholder={t('common.all')} options={(households.data ?? []).map((h) => ({ value: h.id, label: h.name }))} fieldClassName="w-48" />
+            )}
+            {(categories.data?.length ?? 0) > 0 && (
+              <Select aria-label={t('common.category')} value={categoryId} onChange={(e) => setCategoryId(e.target.value)} placeholder={t('tasks.allCategories')} options={(categories.data ?? []).map((c) => ({ value: c.id, label: c.name }))} fieldClassName="w-48" />
+            )}
+          </div>
+        )}
 
       {tab === 'offered' ? (
         <Offered items={incoming.data} loading={incoming.isLoading} onDone={invalidate} />
@@ -136,9 +137,10 @@ function Inner() {
               body={tab === 'shared' ? t('tasks.emptyShared') : tab === 'mine' ? t('tasks.emptyBody') : undefined}
               action={
                 tab === 'mine' ? (
-                  <Button className="!rounded-full" icon={<Plus className="size-4" />} onClick={() => setCreating(true)}>
+                  <button type="button" onClick={() => setCreating(true)} className={cx(pill, pillDark, 'h-[3.25rem] px-8 text-[0.98rem]')}>
+                    <Plus className="size-5" strokeWidth={2} />
                     {t('tasks.emptyCreate')}
-                  </Button>
+                  </button>
                 ) : undefined
               }
             />
@@ -147,6 +149,7 @@ function Inner() {
           <LoadMore hasMore={list.hasMore} loading={list.loadingMore} onClick={list.loadMore} />
         </>
       )}
+      </div>
 
       <FormDialog
         open={creating}
@@ -209,136 +212,220 @@ function Offered({ items, loading, onDone }: { items?: IncomingAssignment[]; loa
   );
 }
 
+/** Shared pill-button classes for this page's tabs and action buttons. */
+const pill = 'inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full px-5 text-[0.9rem] font-semibold whitespace-nowrap transition-colors';
+const pillWhite = 'bg-surface text-ink shadow-[0_4px_14px_-6px_rgb(20_45_38/0.28)] hover:bg-surface-2';
+const pillDark = 'bg-[#155e4f] text-white shadow-[0_8px_18px_-10px_rgb(21_94_79/0.9)] hover:bg-[#114e42]';
+
 /**
- * Hero banner for the Tasks page. Page-local (not a shared component) by design: it's a one-off
- * visual treatment for this page only, so it doesn't ripple into other pages that reuse the
- * shared Card/EmptyState/Tabs primitives. Photo is hotlinked from Pexels (free-to-use, no
- * attribution required by their license) rather than bundled, since it's sourced, not original.
+ * Full-bleed photo behind the top of the page — including behind the (transparent) top bar —
+ * fading to a light wash on the left where the headline sits and into the page at the bottom.
+ * Positioned against the shell's content column (`relative isolate` there), not this page's own
+ * box, so it spans edge to edge regardless of the content's max width. Photo: Pexels #6787904
+ * (free to use), brightened/warmed and bundled in /public rather than hotlinked.
  */
-function TasksHero({ children }: { children?: React.ReactNode }) {
+function TasksBackdrop() {
+  return (
+    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[21.5rem] overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-br from-[#fdf9ef] via-[#f6f8f1] to-[#eef5ee]" />
+      {/* soft, blurred copy of the photo across the whole width = sunny bokeh behind the headline */}
+      <img src="/images/tasks-hero.jpg" alt="" className="absolute inset-0 size-full scale-110 object-cover object-left opacity-55 blur-2xl" />
+      {/* the photo itself, uncropped width-wise so the table and laptop stay in frame */}
+      <img
+        src="/images/tasks-hero.jpg"
+        alt=""
+        className="absolute inset-y-0 right-0 hidden aspect-[3/2] h-full max-w-none object-cover sm:block"
+        style={{ maskImage: 'linear-gradient(to right, transparent, #000 22%)', WebkitMaskImage: 'linear-gradient(to right, transparent, #000 22%)' }}
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[#fcf9f1] from-[18%] via-[#fcf9f1]/50 via-[36%] to-transparent to-[52%]" />
+      <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-bg" />
+    </div>
+  );
+}
+
+function TasksHero() {
   const { t } = useI18n();
   return (
-    <div className="relative mb-16 sm:mb-14">
-      <div className="flex flex-col overflow-hidden rounded-3xl bg-surface shadow-sm sm:flex-row">
-        <div className="flex flex-1 flex-col justify-center px-6 pt-8 pb-16 sm:px-10 sm:pt-10 sm:pb-20">
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#dcf5e8] px-3 py-1 text-xs font-semibold text-[#146c43]">
-            <CheckSquare className="size-3.5" /> {t('nav.tasks')}
-          </span>
-          <h2 className="mt-4 font-display text-[1.7rem] leading-tight font-semibold text-ink sm:text-[2.2rem]">
-            {t('tasks.heroTitle')}{' '}
-            <span className="relative inline-block">
-              {t('tasks.heroHighlight')}
-              <svg aria-hidden viewBox="0 0 120 14" className="absolute -bottom-1.5 left-0 h-3 w-full text-[#f2b134]">
-                <path d="M2 8c15-8 25 6 40 0s25-8 40 0 25 6 36 0" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
-              </svg>
-            </span>
-          </h2>
-          <p className="mt-2.5 max-w-sm text-sm text-ink-2 sm:text-base">{t('tasks.heroSubtitle')}</p>
-        </div>
-        {/* Photo panel: shown at full clarity, no wash/overlay over it — a separate zone next to
-         *  the text, not a background behind it, so it stays as vivid as the mockup's. */}
-        <div className="relative h-48 shrink-0 sm:h-auto sm:w-[42%] sm:min-w-[260px]">
-          <img
-            src="https://images.pexels.com/photos/7658811/pexels-photo-7658811.jpeg?auto=compress&w=1260&h=750&dpr=1"
-            alt=""
-            aria-hidden
-            className="absolute inset-0 size-full object-cover"
-          />
-        </div>
-      </div>
-      {children && <div className="absolute inset-x-4 -bottom-12 sm:inset-x-8 sm:-bottom-10">{children}</div>}
+    <div className="mb-1.5 px-1 sm:px-6">
+      <span className="inline-flex items-center gap-2 rounded-full bg-[#dcf3e5]/95 px-3 py-1 text-[0.92rem] font-semibold text-[#17603f]">
+        <CheckSquare className="size-[1.05rem]" strokeWidth={2} /> {t('nav.tasks')}
+      </span>
+      <h1 className="mt-1.5 max-w-[17rem] font-display text-[2rem] leading-[1.08] font-bold tracking-tight text-[#14201d] sm:max-w-[20rem] sm:text-[2.35rem]">
+        {t('tasks.heroTitle')} {t('tasks.heroHighlight')}
+      </h1>
+      <p className="mt-1.5 max-w-[22.5rem] text-[0.98rem] leading-snug text-[#33403c]">{t('tasks.heroSubtitle')}</p>
+      <svg aria-hidden viewBox="0 0 180 12" className="mt-1 h-3 w-44 text-[#f2b134]">
+        <path d="M3 9C50 2 120 1 177 5" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" />
+      </svg>
     </div>
   );
 }
 
-/**
- * Tint colors are hard-coded per card (not the shared --brand/--danger/--ok tokens) so the three
- * cards read as three distinct pastel hues (mint/peach/lavender), matching the mockup — the
- * shared tokens don't have a purple, and reusing brand+ok alone made two of the three cards look
- * almost the same shade of green. Page-local, same reasoning as the logo's own hard-coded colors.
- */
-function StatCard({ icon, cardBg, chipBg, label, value }: { icon: React.ReactNode; cardBg: string; chipBg: string; label: React.ReactNode; value: React.ReactNode }) {
+/** Pastel tints for the three summary cards. Hard-coded and page-local (the shared tokens have no
+ *  purple, and these are decorative, not semantic). */
+const statTones = {
+  mint: { card: 'from-[#f3fbf6] to-[#dcf2e5]', tile: 'bg-[#d2eedd]', wave: '#c6e9d4' },
+  peach: { card: 'from-[#fff7ee] to-[#fde4ca]', tile: 'bg-[#fde3c0]', wave: '#fbd4ad' },
+  lavender: { card: 'from-[#f7f4ff] to-[#e7e0fb]', tile: 'bg-[#e3dafb]', wave: '#d6c9f7' },
+} as const;
+
+function StatCard({ tone, icon, label, value, alert, decoration }: { tone: keyof typeof statTones; icon: React.ReactNode; label: React.ReactNode; value: React.ReactNode; alert?: boolean; decoration?: React.ReactNode }) {
+  const c = statTones[tone];
   return (
-    <div className={cx('relative overflow-hidden rounded-2xl px-4 py-3.5 shadow-sm', cardBg)}>
-      <div aria-hidden className="absolute -top-5 -right-5 size-20 rounded-full bg-white/35" />
-      <div className="relative flex items-center gap-3">
-        <div className={cx('flex size-11 shrink-0 items-center justify-center rounded-xl text-white', chipBg)}>{icon}</div>
+    <div className={cx('relative overflow-hidden rounded-[1.6rem] border-2 border-white/90 bg-gradient-to-br px-5 py-[1.1rem] shadow-[0_12px_30px_-14px_rgb(20_50_40/0.35)]', c.card)}>
+      <svg aria-hidden viewBox="0 0 300 60" preserveAspectRatio="none" className="absolute inset-x-0 bottom-0 h-12 w-full">
+        <path d="M0 42C60 20 110 52 170 36S260 6 300 22V60H0Z" fill={c.wave} fillOpacity="0.7" />
+      </svg>
+      {decoration}
+      <div className="relative flex items-center gap-4">
+        <div className={cx('flex size-[3.6rem] shrink-0 items-center justify-center rounded-2xl', c.tile)}>{icon}</div>
         <div className="min-w-0">
-          <div className="text-2xl font-bold tabular-nums text-ink">{value}</div>
-          <div className="truncate text-sm text-ink-2">{label}</div>
+          <div className="truncate text-[0.95rem] font-semibold text-[#14201d]">{label}</div>
+          <div className={cx('mt-0.5 text-[1.9rem] leading-none font-bold tabular-nums', alert ? 'text-danger' : 'text-[#14201d]')}>{value}</div>
         </div>
       </div>
     </div>
   );
 }
 
-/** Pill-shaped tabs with icons for the Tasks page only — kept local rather than added to the
- *  shared Tabs component so the rest of the app (which uses plain Tabs) is unaffected. */
+function ClipboardIcon() {
+  return (
+    <svg viewBox="0 0 40 40" className="size-10" aria-hidden>
+      <rect x="7" y="6" width="26" height="31" rx="4.5" fill="#2e9e6b" />
+      <rect x="10.5" y="10" width="19" height="23.5" rx="2.5" fill="#e8f7ee" />
+      <rect x="14" y="3" width="12" height="7.5" rx="2.5" fill="#1d7a51" />
+      <path d="M13.5 16l2.2 2.2 4-4.2M13.5 24l2.2 2.2 4-4.2" stroke="#2e9e6b" strokeWidth="2.4" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M22 16.5h5M22 24.5h5" stroke="#9fd3b6" strokeWidth="2.2" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function ClockIcon() {
+  return (
+    <svg viewBox="0 0 40 40" className="size-10" aria-hidden>
+      <circle cx="10" cy="9" r="4.5" fill="#ef8c1c" />
+      <circle cx="30" cy="9" r="4.5" fill="#ef8c1c" />
+      <circle cx="20" cy="22" r="14" fill="#f7a623" />
+      <circle cx="20" cy="22" r="10.5" fill="#ffc048" />
+      <path d="M20 15v7.5l5 3" stroke="#fff6e0" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function BarsIcon() {
+  return (
+    <svg viewBox="0 0 40 40" className="size-10" aria-hidden>
+      <rect x="7" y="20" width="7.5" height="14" rx="3.75" fill="#b9a2f7" />
+      <rect x="16.25" y="13" width="7.5" height="21" rx="3.75" fill="#9d80f0" />
+      <rect x="25.5" y="6" width="7.5" height="28" rx="3.75" fill="#8462e6" />
+    </svg>
+  );
+}
+
+/** Small leaf sprig in the corner of the first summary card. */
+function CardLeaves() {
+  return (
+    <svg aria-hidden viewBox="0 0 80 60" className="absolute right-3 bottom-1 h-14 w-20">
+      <path d="M40 58C38 40 44 22 60 10 64 30 56 48 40 58Z" fill="#5db35f" />
+      <path d="M40 58C30 46 16 42 4 44 12 56 26 60 40 58Z" fill="#7cc66c" />
+      <path d="M42 58C50 46 62 40 76 40 70 52 56 58 42 58Z" fill="#8fd17a" />
+      <path d="M40 58C36 46 28 36 20 30 22 44 30 54 40 58Z" fill="#4c9d52" />
+    </svg>
+  );
+}
+
+/** Pill tabs with icons for the Tasks page only — kept local rather than added to the shared Tabs
+ *  component so the rest of the app (which uses plain Tabs) is unaffected. */
 function PillTabs<T extends string>({
   tabs,
   value,
   onChange,
 }: {
-  tabs: { value: T; label: React.ReactNode; icon: React.ComponentType<{ className?: string }>; count?: number }[];
+  tabs: { value: T; label: React.ReactNode; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; count?: number }[];
   value: T;
   onChange: (v: T) => void;
 }) {
   return (
     <div role="tablist" className="flex flex-wrap gap-2">
-      {tabs.map((tab) => (
-        <button
-          key={tab.value}
-          role="tab"
-          type="button"
-          aria-selected={value === tab.value}
-          onClick={() => onChange(tab.value)}
-          className={cx(
-            'inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition-colors',
-            value === tab.value ? 'bg-brand text-brand-ink shadow-sm' : 'bg-bg-2 text-ink-2 hover:bg-surface-2 hover:text-ink',
-          )}
-        >
-          <tab.icon className="size-4" />
-          {tab.label}
-          {tab.count !== undefined && tab.count > 0 && (
-            <span className={cx('rounded-full px-1.5 text-[0.7rem]', value === tab.value ? 'bg-white/25 text-white' : 'bg-brand text-brand-ink')}>{tab.count}</span>
-          )}
-        </button>
-      ))}
+      {tabs.map((tab) => {
+        const on = value === tab.value;
+        return (
+          <button key={tab.value} role="tab" type="button" aria-selected={on} onClick={() => onChange(tab.value)} className={cx(pill, on ? pillDark : pillWhite)}>
+            <tab.icon className="size-[1.15rem]" strokeWidth={1.8} />
+            {tab.label}
+            {tab.count !== undefined && tab.count > 0 && <span className={cx('rounded-full px-1.5 text-[0.7rem]', on ? 'bg-white/25 text-white' : 'bg-[#155e4f] text-white')}>{tab.count}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
-/** Small flat illustration (notebook, pen, plant, coffee) for the empty state. Hand-drawn inline
- *  SVG rather than a stock illustration asset, so it uses the app's own color tokens and needs no
- *  external image. */
+/** Empty-state illustration: coffee on a stack of books, a spiral checklist pad, a pencil and a
+ *  potted plant. Hand-drawn inline SVG so it needs no external asset. */
 function TasksIllustration({ className }: { className?: string }) {
+  const rows = [56, 90, 124];
   return (
-    <svg viewBox="0 0 200 160" className={className} aria-hidden>
-      <ellipse cx="100" cy="146" rx="78" ry="10" fill="var(--bg-2)" />
-      <rect x="40" y="46" width="90" height="74" rx="10" fill="var(--brand-soft)" />
-      <rect x="52" y="62" width="54" height="6" rx="3" fill="var(--brand)" opacity="0.5" />
-      <rect x="52" y="78" width="66" height="6" rx="3" fill="var(--brand)" opacity="0.5" />
-      <rect x="52" y="94" width="40" height="6" rx="3" fill="var(--brand)" opacity="0.5" />
-      <path d="M118 34 150 66 136 80 104 48z" fill="var(--accent-soft)" stroke="var(--accent)" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M150 66 136 80 131 66z" fill="var(--accent)" />
-      <circle cx="152" cy="108" r="20" fill="var(--ok-soft)" />
-      <path d="M152 100v16M144 108h16" stroke="var(--ok)" strokeWidth="3" strokeLinecap="round" />
-      <path d="M38 118c-6-10-4-22 6-26 2-10 14-14 22-6 8-6 20 0 18 10 8 2 10 14 2 18z" fill="var(--brand-softer)" />
-      <circle cx="60" cy="108" r="8" fill="var(--warn-soft)" stroke="var(--warn)" strokeWidth="2" />
+    <svg viewBox="0 0 420 200" className={className} aria-hidden>
+      <path d="M38 150C18 92 88 42 168 52 228 22 330 30 372 80 410 126 384 188 302 190L112 192C62 192 44 172 38 150Z" fill="#eef2e2" />
+      <ellipse cx="214" cy="188" rx="172" ry="9" fill="#e2e8d3" />
+      {/* books */}
+      <rect x="52" y="158" width="122" height="24" rx="4" fill="#2f6b4c" />
+      <rect x="60" y="163" width="108" height="4" rx="2" fill="#f2e9cf" />
+      <rect x="64" y="137" width="100" height="21" rx="4" fill="#e8957a" />
+      <rect x="70" y="142" width="88" height="3.5" rx="1.75" fill="#fbe8da" />
+      {/* steam */}
+      <path d="M102 80c-9-10 9-17 0-30" stroke="#7cc79a" strokeWidth="6" strokeLinecap="round" fill="none" />
+      <path d="M117 78c-7-9 7-15 0-25" stroke="#aedfbf" strokeWidth="5" strokeLinecap="round" fill="none" />
+      {/* cup */}
+      <path d="M144 98c15 0 15 23 0 23" fill="none" stroke="#e2c18f" strokeWidth="5.5" strokeLinecap="round" />
+      <path d="M78 90h68v22c0 15-14 25-34 25s-34-10-34-25z" fill="#f9ecd2" stroke="#e2c18f" strokeWidth="2" />
+      <ellipse cx="112" cy="90" rx="34" ry="6.5" fill="#a5663a" />
+      <path d="M112 125c-9-6-12-11-8-15 3-3 7-1 8 2 1-3 5-5 8-2 4 4 1 9-8 15z" fill="#ec8e72" />
+      {/* checklist pad */}
+      <g transform="rotate(-7 240 110)">
+        <rect x="184" y="34" width="124" height="152" rx="10" fill="#6c9a56" />
+        <rect x="177" y="27" width="122" height="152" rx="10" fill="#fffaf0" stroke="#dccaa2" strokeWidth="2" />
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <path key={i} d={`M${192 + i * 18} 34v-9a5 5 0 0 1 10 0`} stroke="#8b7650" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+        ))}
+        {rows.map((y) => (
+          <g key={y}>
+            <rect x="193" y={y} width="19" height="19" rx="3.5" fill="#eaf6e4" stroke="#3c9a55" strokeWidth="2" />
+            <path d={`M197 ${y + 10}l4 4 8-9`} stroke="#2f8f4a" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            <rect x="221" y={y + 3} width="62" height="5" rx="2.5" fill="#eadfc4" />
+            <rect x="221" y={y + 12} width="42" height="4" rx="2" fill="#f2e9d5" />
+          </g>
+        ))}
+      </g>
+      {/* pencil */}
+      <g transform="rotate(24 305 112)">
+        <rect x="297" y="34" width="16" height="114" rx="3" fill="#2f7d50" />
+        <rect x="297" y="34" width="16" height="13" rx="3" fill="#e9b949" />
+        <path d="M297 148h16l-8 21z" fill="#f2d2a2" />
+        <path d="M302 160h6l-3 9z" fill="#3a3a3a" />
+      </g>
+      {/* plant */}
+      <path d="M346 132C326 108 324 84 336 66 350 88 352 110 346 132Z" fill="#5bb062" />
+      <path d="M346 132C356 100 376 84 398 84 392 108 370 126 346 132Z" fill="#7dc66c" />
+      <path d="M346 132C330 120 306 112 296 96 318 93 338 108 346 132Z" fill="#3f9550" />
+      <path d="M347 132C354 106 358 80 372 58 380 84 368 112 347 132Z" fill="#4ea85a" />
+      <path d="M324 140h46l-6 40h-34z" fill="#e8a43a" />
+      <rect x="320" y="133" width="54" height="11" rx="4" fill="#f1b956" />
     </svg>
   );
 }
 
-/** Illustrated empty state for the Tasks page only (the generic EmptyState component, used by
- *  other pages, is left untouched). */
+/** Illustrated empty state for the Tasks page only (the generic EmptyState used by other pages is
+ *  left untouched). */
 function TasksEmptyState({ title, body, action }: { title: React.ReactNode; body?: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-5 rounded-3xl border border-dashed border-line-strong bg-surface-2 px-6 py-10 text-center sm:flex-row sm:gap-8 sm:px-10 sm:text-start">
-      <TasksIllustration className="h-28 w-28 shrink-0 sm:h-36 sm:w-36" />
+    <div className="flex flex-col items-center gap-6 rounded-[1.75rem] border border-white bg-surface/90 px-6 py-8 text-center shadow-[0_14px_40px_-20px_rgb(20_50_40/0.3)] sm:flex-row sm:gap-10 sm:px-12 sm:text-start">
+      <TasksIllustration className="h-40 w-auto shrink-0 sm:h-48" />
       <div className="flex flex-col items-center sm:items-start">
-        <div className="text-lg font-semibold text-ink">{title}</div>
-        {body && <p className="mt-1.5 max-w-sm text-sm text-muted">{body}</p>}
-        {action && <div className="mt-4">{action}</div>}
+        <h2 className="font-display text-[1.75rem] leading-tight font-bold text-ink">{title}</h2>
+        {body && <p className="mt-2 max-w-[23.5rem] text-[0.98rem] leading-relaxed text-ink-2">{body}</p>}
+        {action && <div className="mt-6">{action}</div>}
       </div>
     </div>
   );
