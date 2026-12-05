@@ -68,6 +68,58 @@
   color-scheme: dark;
 }
 
+/* Page-scoped night looks (Trusted contacts = navy + orange, Invite someone = plum + coral). They reuse the
+ * dark token set so every token-based component (cards, inputs, dialogs, badges) turns dark inside them. */
+.ls-night {
+  --ink: #eef1f8;
+  --ink-2: #c9cfdd;
+  --muted: #9aa3b8;
+  --brand-ink: #10131c;
+  --danger: #f2786c;
+  --danger-hover: #f59a90;
+  --danger-soft: #3b1d1a;
+  --warn: #e6b45a;
+  --warn-soft: #36290f;
+  --ok: #6bcf91;
+  --ok-soft: #15301f;
+  --info: #79b3e6;
+  --info-soft: #172a3b;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 10px 28px -14px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+  background: var(--bg);
+  color: var(--ink);
+}
+.ls-navy {
+  --bg: #071226;
+  --bg-2: #0c1a33;
+  --surface: #0d1b34;
+  --surface-2: #11223f;
+  --line: #1d3152;
+  --line-strong: #2a4470;
+  --brand: #f6a623;
+  --brand-hover: #ffb845;
+  --brand-soft: #3a2a10;
+  --brand-softer: #2a1f0e;
+  --accent: #f6a623;
+  --accent-soft: #3a2a10;
+  --focus: #f6a623;
+}
+.ls-plum {
+  --bg: #1d0f1a;
+  --bg-2: #261421;
+  --surface: #2a1626;
+  --surface-2: #331c2e;
+  --line: #45293f;
+  --line-strong: #5a3753;
+  --brand: #f37b67;
+  --brand-hover: #f6927f;
+  --brand-soft: #43221f;
+  --brand-softer: #341a19;
+  --accent: #f37b67;
+  --accent-soft: #43221f;
+  --focus: #f37b67;
+}
+
 /* High contrast: pure black on white, heavy borders, unmistakable focus. */
 :root[data-theme='high_contrast'] {
   --bg: #ffffff;
