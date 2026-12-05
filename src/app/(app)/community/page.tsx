@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { Lock, MessagesSquare, Plus, Search, ShieldAlert, Users } from 'lucide-react';
+import { Bookmark, Building2, ChevronDown, Lock, Mail, MapPin, Plus, Rss, Search, ShieldAlert, ShieldCheck, Sprout, Users, UsersRound } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useAction, usePaged } from '@/lib/hooks';
 import { useLocalities } from '@/lib/data';
 import { useSession } from '@/lib/session';
 import type { GroupDetail, GroupSummary, ModerationDecision, Post, PostKind } from '@/lib/types';
 import { useI18n } from '@/i18n';
-import { Badge, Button, Card, CardBody, CardHeader, EmptyState, ErrorNotice, List, ListItem, LoadingBlock, LoadMore, PageHeader, Tabs } from '@/components/ui';
+import { Badge, Button, Card, CardBody, CardHeader, cx, EmptyState, ErrorNotice, List, ListItem, LoadingBlock, LoadMore } from '@/components/ui';
 import { Checkbox, Input, Select, Textarea } from '@/components/form';
 import { FormDialog, useConfirm } from '@/components/dialog';
 import { StatusBadge } from '@/components/status';
@@ -24,21 +24,47 @@ function Inner() {
   const params = useSearchParams();
   const [tab, setTab] = useState<Tab>((params.get('tab') as Tab) ?? 'feed');
   const invites = useQuery({ queryKey: ['community', 'invitations'], queryFn: () => api.get<{ id: string; groupId: string; groupName: string; expiresAt: string }[]>('/v1/community/groups/invitations') });
+  const tabs = [
+    ['feed', Rss, t('community.feed'), 0],
+    ['groups', UsersRound, t('community.groups'), 0],
+    ['invitations', Mail, t('contacts.incoming'), invites.data?.length ?? 0],
+    ['saved', Bookmark, t('community.saved'), 0],
+    ['safety', ShieldCheck, t('community.safety'), 0],
+  ] as const;
   return (
-    <div className="max-w-3xl">
-      <PageHeader title={t('nav.community')} description={t('community.intro')} />
-      <Tabs<Tab>
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { value: 'feed', label: t('community.feed') },
-          { value: 'groups', label: t('community.groups') },
-          { value: 'invitations', label: t('contacts.incoming'), count: invites.data?.length },
-          { value: 'saved', label: t('community.saved') },
-          { value: 'safety', label: t('community.safety') },
-        ]}
-      />
-      {tab === 'feed' && <Feed />}
+    <div>
+      {/* Navy banner with the neighbours photo fading in from the right */}
+      <section className="relative mb-5 overflow-hidden rounded-[1.4rem] bg-gradient-to-r from-[#0d2a5c] via-[#0f3270] to-[#123a7c] shadow-[0_18px_40px_-22px_rgb(13_42_92/0.8)]">
+        <img src="/images/community-hero.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[58%] object-cover object-[50%_35%]" />
+        <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#0d2a5c] from-[42%] via-[#0d2a5c]/70 via-[52%] to-transparent to-[72%]" />
+        <div className="relative max-w-[32rem] px-7 py-8 sm:py-9">
+          <div className="flex items-center gap-4">
+            <span className="flex size-[3.2rem] shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#ff7a3d] to-[#f05a22] text-white shadow-[0_8px_18px_-8px_rgb(240_90_34/0.9)]">
+              <UsersRound className="size-7" strokeWidth={2} />
+            </span>
+            <h1 className="text-[2.4rem] leading-none font-extrabold tracking-tight text-white sm:text-[2.7rem]">{t('nav.community')}</h1>
+          </div>
+          <p className="mt-4 text-[1.05rem] leading-relaxed text-[#dbe5f7]">{t('community.intro')}</p>
+        </div>
+      </section>
+
+      <div role="tablist" className="mb-5 flex flex-wrap gap-1 rounded-2xl bg-[#e6ecf5] p-1.5">
+        {tabs.map(([v, I, label, n]) => (
+          <button
+            key={v}
+            role="tab"
+            type="button"
+            aria-selected={tab === v}
+            onClick={() => setTab(v)}
+            className={cx('relative inline-flex h-11 items-center gap-2.5 rounded-full px-5 text-[0.95rem] font-semibold transition', tab === v ? 'bg-[#0d2a5c] text-white shadow-[0_6px_14px_-6px_rgb(13_42_92/0.8)]' : 'text-[#1d2b45] hover:bg-white/70')}
+          >
+            <I className="size-[1.15rem]" strokeWidth={1.9} />
+            {label}
+            {n > 0 && <span aria-label={String(n)} className="absolute top-2 right-3 size-2 rounded-full bg-[#f05a22]" />}
+          </button>
+        ))}
+      </div>
+      {tab === 'feed' && <Feed onGroups={() => setTab('groups')} />}
       {tab === 'groups' && <Groups />}
       {tab === 'invitations' && <Invitations items={invites.data} />}
       {tab === 'saved' && <Saved />}
@@ -55,17 +81,58 @@ export default function CommunityPage() {
   );
 }
 
-function Feed() {
+function Feed({ onGroups }: { onGroups: () => void }) {
   const { t, e } = useI18n();
   const qc = useQueryClient();
   const [kind, setKind] = useState('');
   const list = usePaged<Post>(['community', 'feed'], '/v1/community/feed', { kind: kind || undefined });
   return (
     <>
-      <Select aria-label={t('common.type')} value={kind} onChange={(ev) => setKind(ev.target.value)} placeholder={t('common.all')} options={POST_KINDS.map((k) => ({ value: k, label: e('postKind', k) }))} fieldClassName="mb-4 w-56" />
+      <div className="mb-5 flex flex-wrap items-center gap-3">
+        <div className="relative">
+          <select aria-label={t('common.type')} value={kind} onChange={(ev) => setKind(ev.target.value)} className="h-12 w-72 max-w-full appearance-none rounded-xl border border-[#dbe3ee] bg-white ps-4 pe-10 text-[0.98rem] font-medium text-[#1d2b45] shadow-[0_4px_14px_-8px_rgb(13_42_92/0.35)] focus:border-[#2a6fe0] focus:outline-none">
+            <option value="">{t('common.all')}</option>
+            {POST_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {e('postKind', k)}
+              </option>
+            ))}
+          </select>
+          <ChevronDown className="pointer-events-none absolute end-3.5 top-1/2 size-5 -translate-y-1/2 text-[#1d2b45]" />
+        </div>
+        <button type="button" onClick={onGroups} className={cx(orangeBtn, 'ms-auto')}>
+          <Plus className="size-5" strokeWidth={2.4} /> {t('community.joinOrCreate')}
+        </button>
+      </div>
       {list.isLoading && <LoadingBlock />}
       <ErrorNotice error={list.error} onRetry={list.refetch} />
-      {!list.isLoading && list.items.length === 0 && <EmptyState icon={<MessagesSquare className="size-6" />} title={t('community.feedEmpty')} body={t('community.feedEmptyBody')} />}
+      {!list.isLoading && !list.error && list.items.length === 0 && (
+        <div className="grid items-center gap-6 overflow-hidden rounded-[1.4rem] border border-[#eef1f6] bg-gradient-to-r from-[#f6f8fc] to-[#fdf2ea] p-4 shadow-[0_14px_34px_-22px_rgb(13_42_92/0.4)] md:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] md:p-5">
+          <img src="/images/community-empty.jpg" alt="" className="h-56 w-full rounded-2xl object-cover md:h-[17rem]" />
+          <div className="px-2 pb-2 md:px-3">
+            <h2 className="text-[1.9rem] leading-tight font-extrabold text-[#0f2147]">{t('community.feedEmpty')}</h2>
+            <p className="mt-2 text-[1.08rem] leading-relaxed text-[#2c3a55]">{t('community.feedEmptyBody')}</p>
+            <button type="button" onClick={onGroups} className={cx(orangeBtn, 'mt-5')}>
+              <UsersRound className="size-5" strokeWidth={2} /> {t('community.discoverGroups')}
+            </button>
+            <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {(
+                [
+                  [Building2, 'building', 'text-[#2c3a55]'],
+                  [MapPin, 'colony', 'text-[#f05a22]'],
+                  [Sprout, 'interests', 'text-[#16a34a]'],
+                  [Users, 'local', 'text-[#2c3a55]'],
+                ] as const
+              ).map(([I, k, tone]) => (
+                <button key={k} type="button" onClick={onGroups} className="flex items-center gap-2 rounded-xl bg-white px-3 py-2.5 text-start text-[0.82rem] leading-tight text-[#2c3a55] shadow-[0_4px_12px_-8px_rgb(13_42_92/0.4)] hover:bg-[#f6f8fc]">
+                  <I className={cx('size-5 shrink-0', tone)} strokeWidth={1.8} />
+                  {t(`community.kindChip.${k}`)}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
       <div className="space-y-3">
         {list.items.map((p) => (
           <PostCard key={p.id} post={p} showGroup onChanged={() => qc.invalidateQueries({ queryKey: ['community'] })} />
@@ -75,6 +142,8 @@ function Feed() {
     </>
   );
 }
+
+const orangeBtn = 'inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-b from-[#ff7a3d] to-[#f05a22] px-6 text-[1rem] font-bold text-white shadow-[0_10px_22px_-10px_rgb(240_90_34/0.9)] transition hover:brightness-105';
 
 function Groups() {
   const { t, e } = useI18n();

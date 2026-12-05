@@ -1241,6 +1241,14 @@ export const en = {
   },
   community: {
     intro: 'Groups for your building, colony or interests. You decide how visible you are.',
+    joinOrCreate: 'Join or Create Group',
+    discoverGroups: 'Discover Groups',
+    kindChip: {
+      building: 'Your Building',
+      colony: 'Your Colony',
+      interests: 'Your Interests',
+      local: 'Local Community',
+    },
     feed: 'Feed',
     groups: 'Groups',
     saved: 'Saved',

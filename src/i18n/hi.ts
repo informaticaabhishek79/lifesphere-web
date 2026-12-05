@@ -1246,6 +1246,14 @@ export const hi: DeepPartial<Messages> = {
   },
   community: {
     intro: 'आपकी इमारत, कॉलोनी या रुचियों के समूह। आप कितना दिखें, यह आप तय करते हैं।',
+    joinOrCreate: 'समूह से जुड़ें या बनाएँ',
+    discoverGroups: 'समूह खोजें',
+    kindChip: {
+      building: 'आपकी इमारत',
+      colony: 'आपकी कॉलोनी',
+      interests: 'आपकी रुचियाँ',
+      local: 'स्थानीय समुदाय',
+    },
     feed: 'फ़ीड',
     groups: 'समूह',
     saved: 'सहेजे गए',

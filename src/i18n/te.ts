@@ -1246,6 +1246,14 @@ export const te: DeepPartial<Messages> = {
   },
   community: {
     intro: 'మీ భవనం, కాలనీ లేదా ఆసక్తుల కోసం గ్రూపులు. ఎంత కనిపించాలో మీరే నిర్ణయిస్తారు.',
+    joinOrCreate: 'గ్రూప్‌లో చేరండి లేదా సృష్టించండి',
+    discoverGroups: 'గ్రూప్‌లు కనుగొనండి',
+    kindChip: {
+      building: 'మీ భవనం',
+      colony: 'మీ కాలనీ',
+      interests: 'మీ ఆసక్తులు',
+      local: 'స్థానిక సమాజం',
+    },
     feed: 'ఫీడ్',
     groups: 'గ్రూపులు',
     saved: 'సేవ్ చేసినవి',

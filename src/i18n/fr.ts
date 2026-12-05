@@ -1246,6 +1246,14 @@ export const fr: DeepPartial<Messages> = {
   },
   community: {
     intro: 'Des groupes pour votre immeuble, votre quartier ou vos centres d’intérêt. Vous décidez de votre visibilité.',
+    joinOrCreate: 'Rejoindre ou créer un groupe',
+    discoverGroups: 'Découvrir des groupes',
+    kindChip: {
+      building: 'Votre immeuble',
+      colony: 'Votre quartier',
+      interests: 'Vos centres d’intérêt',
+      local: 'Communauté locale',
+    },
     feed: 'Fil',
     groups: 'Groupes',
     saved: 'Enregistrés',

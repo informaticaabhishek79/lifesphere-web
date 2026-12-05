@@ -1246,6 +1246,14 @@ export const ar: DeepPartial<Messages> = {
   },
   community: {
     intro: 'مجموعات لمبناك أو حيّك أو اهتماماتك. أنت تقرر مدى ظهورك.',
+    joinOrCreate: 'انضم إلى مجموعة أو أنشئها',
+    discoverGroups: 'اكتشف المجموعات',
+    kindChip: {
+      building: 'مبناك',
+      colony: 'حيّك',
+      interests: 'اهتماماتك',
+      local: 'المجتمع المحلي',
+    },
     feed: 'آخر الأخبار',
     groups: 'المجموعات',
     saved: 'المحفوظة',

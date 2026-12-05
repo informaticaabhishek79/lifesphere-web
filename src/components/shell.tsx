@@ -124,7 +124,7 @@ function isActive(pathname: string, href: string) {
   return href === '/home' ? pathname === '/home' : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavList({ onNavigate, dark, violet, warm, night }: { onNavigate?: () => void; dark?: boolean; violet?: boolean; warm?: boolean; night?: 'navy' | 'plum' | null }) {
+function NavList({ onNavigate, dark, violet, warm, night }: { onNavigate?: () => void; dark?: boolean; violet?: boolean; warm?: boolean; night?: 'navy' | 'plum' | 'sky' | null }) {
   const sections = useNav();
   const pathname = usePathname();
   return (
@@ -148,7 +148,9 @@ function NavList({ onNavigate, dark, violet, warm, night }: { onNavigate?: () =>
                       s.title ? 'py-1.5' : 'py-2',
                       dark
                         ? active
-                          ? night === 'navy'
+                          ? night === 'sky'
+                            ? 'bg-gradient-to-r from-[#1d5fd1] to-[#2a6fe0] text-white shadow-[0_8px_18px_-8px_rgb(42_111_224/0.8)]'
+                            : night === 'navy'
                             ? 'border border-[#ffc35c]/60 bg-gradient-to-r from-[#f59e0b] to-[#f6b443] text-white shadow-[0_8px_18px_-8px_rgb(246_166_35/0.8)]'
                             : night === 'plum'
                               ? 'bg-gradient-to-r from-[#f37b67] to-[#ef8a74] text-white shadow-[0_8px_18px_-8px_rgb(243_123_103/0.8)]'
@@ -434,6 +436,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Calendar's design uses warmer accents (purple-to-orange pill, orange/pink leaves).
   const warm = pathname.startsWith('/calendar');
   // Trusted contacts is navy with orange accents; its Invite page is plum with coral (dark designs).
+  // Community keeps a light page but a deep-navy sidebar with a blue active item and a sunset glow.
+  const navySide = pathname.startsWith('/community');
   const night: 'navy' | 'plum' | null = pathname === '/contacts' || pathname === '/sharing' || pathname === '/check-ins' || pathname === '/help' ? 'navy' : pathname.startsWith('/contacts/invite') ? 'plum' : null;
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -475,7 +479,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
 
       {/* Sidebar */}
-      <aside className={cx('sticky top-0 relative hidden h-dvh flex-col overflow-hidden bg-gradient-to-b lg:flex', night === 'navy' ? 'border-e border-[#1d3152] from-[#0b1730] via-[#081327] to-[#060f20]' : night === 'plum' ? 'border-e border-[#45293f] from-[#3a1d34] via-[#2b1527] to-[#22101e]' : violet ? 'from-[#3c1a6d] via-[#47217e] to-[#3a1a6b]' : 'from-[#0f5b53] via-[#0d4f47] to-[#0b4a3c]')}>
+      <aside className={cx('sticky top-0 relative hidden h-dvh flex-col overflow-hidden bg-gradient-to-b lg:flex', night === 'navy' ? 'border-e border-[#1d3152] from-[#0b1730] via-[#081327] to-[#060f20]' : night === 'plum' ? 'border-e border-[#45293f] from-[#3a1d34] via-[#2b1527] to-[#22101e]' : navySide ? 'from-[#0b1a3a] via-[#0b1838] to-[#0a1532]' : violet ? 'from-[#3c1a6d] via-[#47217e] to-[#3a1a6b]' : 'from-[#0f5b53] via-[#0d4f47] to-[#0b4a3c]')}>
+        {navySide && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-[linear-gradient(to_top,rgb(255_140_60/0.55),rgb(120_70_160/0.25)_40%,transparent_75%)]" />}
         {night === 'navy' && <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_10%_95%,rgb(37_99_235/0.35),transparent_55%)]" />}
         {violet && <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_90%_28%,rgb(217_70_239/0.32),transparent_55%)]" />}
         <div className="relative z-10 px-6 pt-6 pb-5">
@@ -484,12 +489,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
         </div>
         <div className="relative z-10 flex-1 overflow-y-auto px-3.5 pb-4 scrollbar-thin">
-          <NavList dark violet={violet} warm={warm} night={night} />
+          <NavList dark violet={violet} warm={warm} night={navySide ? 'sky' : night} />
         </div>
         <div className="relative z-10 px-3.5 pt-2 pb-3.5">
           <UserMenu dark violet={violet} />
         </div>
-        {!night && <SidebarLeaves violet={violet} warm={warm} />}
+        {!night && !navySide && <SidebarLeaves violet={violet} warm={warm} />}
       </aside>
 
       {/* `relative isolate` so a page can place a full-bleed backdrop (e.g. the Tasks hero photo)
@@ -523,7 +528,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               {unread > 0 && <span aria-hidden className="absolute top-2.5 end-2.5 size-2.5 rounded-full bg-[#e5484d] ring-2 ring-surface" />}
             </Link>
             {featureOn('familycare') && (
-              <Link href="/help" className={cx('ms-1 inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-white sm:px-5', night === 'navy' ? 'bg-gradient-to-r from-[#f59e0b] to-[#f8b13f] !text-[#1a1203] shadow-[0_6px_16px_-8px_rgb(246_166_35/0.8)] hover:brightness-105' : night === 'plum' ? 'bg-gradient-to-r from-[#f37b67] to-[#f59a6c] shadow-[0_6px_16px_-8px_rgb(243_123_103/0.8)] hover:brightness-105' : violet ? helpWarm ? 'bg-gradient-to-r from-[#e2329a] to-[#f8a23c] shadow-[0_6px_16px_-8px_rgb(226_50_154/0.8)] hover:brightness-95' : 'bg-gradient-to-r from-[#d42f8f] to-[#f2578b] shadow-[0_6px_16px_-8px_rgb(212_47_143/0.8)] hover:brightness-95' : 'bg-[#c8453f] shadow-[0_6px_16px_-8px_rgb(200_69_63/0.8)] hover:bg-[#b03a35]')}>
+              <Link href="/help" className={cx('ms-1 inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-semibold text-white sm:px-5', navySide ? 'bg-gradient-to-r from-[#f04a2a] to-[#f7703a] shadow-[0_6px_16px_-8px_rgb(240_74_42/0.8)] hover:brightness-105' : night === 'navy' ? 'bg-gradient-to-r from-[#f59e0b] to-[#f8b13f] !text-[#1a1203] shadow-[0_6px_16px_-8px_rgb(246_166_35/0.8)] hover:brightness-105' : night === 'plum' ? 'bg-gradient-to-r from-[#f37b67] to-[#f59a6c] shadow-[0_6px_16px_-8px_rgb(243_123_103/0.8)] hover:brightness-105' : violet ? helpWarm ? 'bg-gradient-to-r from-[#e2329a] to-[#f8a23c] shadow-[0_6px_16px_-8px_rgb(226_50_154/0.8)] hover:brightness-95' : 'bg-gradient-to-r from-[#d42f8f] to-[#f2578b] shadow-[0_6px_16px_-8px_rgb(212_47_143/0.8)] hover:brightness-95' : 'bg-[#c8453f] shadow-[0_6px_16px_-8px_rgb(200_69_63/0.8)] hover:bg-[#b03a35]')}>
                 <LifeBuoy className="size-[1.15rem]" strokeWidth={1.8} />
                 {t('shell.getHelp')}
               </Link>
@@ -539,7 +544,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
         </header>
 
-        <main id="main" className={cx('mx-auto w-full flex-1 px-4 pt-4 pb-28 sm:px-6 lg:px-8 lg:pt-5 lg:pb-12', night ? 'max-w-[90rem]' : 'max-w-6xl')}>
+        <main id="main" className={cx('mx-auto w-full flex-1 px-4 pt-4 pb-28 sm:px-6 lg:px-8 lg:pt-5 lg:pb-12', night || navySide ? 'max-w-[90rem]' : 'max-w-6xl')}>
           {pathname === '/home' && <InstallBanner />}
           {children}
         </main>
