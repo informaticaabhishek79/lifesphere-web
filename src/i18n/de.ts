@@ -830,6 +830,15 @@ export const de: DeepPartial<Messages> = {
   },
   sharing: {
     intro: 'Genau, was jede Vertrauensperson sehen oder tun darf – und was sie mit dir teilt.',
+    addContact: 'Vertrauten Kontakt hinzufügen',
+    promise: {
+      control: 'Du hast die Kontrolle',
+      controlBody: 'Wähle, was du mit wem teilst.',
+      notified: 'Benachrichtigt werden',
+      notifiedBody: 'Wenn sich am Teilen etwas ändert.',
+      change: 'Jederzeit änderbar',
+      changeBody: 'Teilen ändern oder beenden, wann du willst.',
+    },
     rulesTitle: 'So funktionieren Freigaben',
     rules: 'Nichts wird geteilt, bevor du es einschaltest. Neue Freigaben starten nach einer kurzen Wartezeit, und ihr werdet beide informiert. Jeder kann sie jederzeit sofort beenden.',
     cooloff: 'Neue Freigaben starten nach einer kurzen Wartezeit, damit niemand spontan dazu gedrängt werden kann. Ihr werdet beide benachrichtigt.',

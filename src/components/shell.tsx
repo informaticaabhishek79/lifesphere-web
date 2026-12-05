@@ -434,7 +434,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Calendar's design uses warmer accents (purple-to-orange pill, orange/pink leaves).
   const warm = pathname.startsWith('/calendar');
   // Trusted contacts is navy with orange accents; its Invite page is plum with coral (dark designs).
-  const night: 'navy' | 'plum' | null = pathname === '/contacts' ? 'navy' : pathname.startsWith('/contacts/invite') ? 'plum' : null;
+  const night: 'navy' | 'plum' | null = pathname === '/contacts' || pathname === '/sharing' ? 'navy' : pathname.startsWith('/contacts/invite') ? 'plum' : null;
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);

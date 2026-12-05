@@ -830,6 +830,15 @@ export const es: DeepPartial<Messages> = {
   },
   sharing: {
     intro: 'Exactamente qué puede ver o hacer cada contacto de confianza, y qué comparte contigo.',
+    addContact: 'Añadir un contacto de confianza',
+    promise: {
+      control: 'Tú tienes el control',
+      controlBody: 'Elige qué compartir y con quién.',
+      notified: 'Recibe avisos',
+      notifiedBody: 'Si cambia algo en lo que compartes.',
+      change: 'Cambia cuando quieras',
+      changeBody: 'Modifica o deja de compartir cuando quieras.',
+    },
     rulesTitle: 'Cómo funciona compartir',
     rules: 'No se comparte nada si no lo activas. Lo nuevo empieza tras un breve periodo de espera y se avisa a los dos. Cualquiera puede detenerlo al instante.',
     cooloff: 'Lo nuevo empieza tras un breve periodo de espera, para que nadie pueda presionar en el momento. Se os avisará a los dos.',

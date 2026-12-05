@@ -825,6 +825,15 @@ export const en = {
   },
   sharing: {
     intro: 'Exactly what each trusted contact can see or do — and what they share with you.',
+    addContact: 'Add a trusted contact',
+    promise: {
+      control: 'You’re in control',
+      controlBody: 'Choose what to share and with whom.',
+      notified: 'Get notified',
+      notifiedBody: 'If there’s a change in sharing.',
+      change: 'Change anytime',
+      changeBody: 'Update or stop sharing whenever you want.',
+    },
     rulesTitle: 'How sharing works',
     rules: 'Nothing is shared unless you switch it on. New sharing starts after a short waiting period, and both of you are told. Either of you can stop it at any time, instantly.',
     cooloff: 'New sharing starts after a short waiting period, so nobody can be pressured into it on the spot. You’ll both be notified.',
