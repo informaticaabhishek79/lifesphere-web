@@ -1246,6 +1246,14 @@ export const bn: DeepPartial<Messages> = {
   },
   community: {
     intro: 'আপনার বাড়ি, পাড়া বা আগ্রহের জন্য গ্রুপ। আপনাকে কতটা দেখা যাবে তা আপনিই ঠিক করুন।',
+    joinOrCreate: 'গ্রুপে যোগ দিন বা তৈরি করুন',
+    discoverGroups: 'গ্রুপ খুঁজুন',
+    kindChip: {
+      building: 'আপনার বিল্ডিং',
+      colony: 'আপনার কলোনি',
+      interests: 'আপনার আগ্রহ',
+      local: 'স্থানীয় সম্প্রদায়',
+    },
     feed: 'ফিড',
     groups: 'গ্রুপ',
     saved: 'সংরক্ষিত',
