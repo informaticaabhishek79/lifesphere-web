@@ -830,6 +830,15 @@ export const fr: DeepPartial<Messages> = {
   },
   sharing: {
     intro: 'Exactement ce que chaque contact de confiance peut voir ou faire — et ce qu’il partage avec vous.',
+    addContact: 'Ajouter un contact de confiance',
+    promise: {
+      control: 'Vous gardez le contrôle',
+      controlBody: 'Choisissez quoi partager et avec qui.',
+      notified: 'Soyez prévenu',
+      notifiedBody: 'En cas de changement de partage.',
+      change: 'Modifiable à tout moment',
+      changeBody: 'Modifiez ou arrêtez le partage quand vous voulez.',
+    },
     rulesTitle: 'Comment fonctionne le partage',
     rules: 'Rien n’est partagé sans votre accord. Un nouveau partage démarre après un court délai et vous êtes tous deux prévenus. Chacun peut l’arrêter à tout moment, instantanément.',
     cooloff: 'Un nouveau partage démarre après un court délai, pour que personne ne puisse vous y contraindre sur le moment. Vous serez tous deux prévenus.',
