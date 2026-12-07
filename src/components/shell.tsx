@@ -128,14 +128,20 @@ function NavList({ onNavigate, dark, violet, warm, night }: { onNavigate?: () =>
   const sections = useNav();
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
-  // Keep the current page's item in view when the sidebar list is taller than the screen.
+  // Keep the current page's item in view when the sidebar list is taller than the screen:
+  // its section starts near the top, with the one item before the section showing above it.
   useEffect(() => {
     const el = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
     let box = el?.parentElement ?? null;
     while (box && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
     if (!el || !box) return;
-    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
-    if (top < 0 || top > box.clientHeight - 60) box.scrollTop += top - box.clientHeight * 0.22;
+    const boxTop = box.getBoundingClientRect().top;
+    const elTop = el.getBoundingClientRect().top - boxTop;
+    if (elTop >= 0 && elTop <= box.clientHeight - 60) return;
+    const section = el.closest('ul')?.parentElement;
+    const before = section?.previousElementSibling?.querySelector<HTMLElement>('li:last-child');
+    const anchor = before ?? section ?? el;
+    box.scrollTop += anchor.getBoundingClientRect().top - boxTop - 6;
   }, [pathname]);
   return (
     <nav ref={navRef} aria-label="Main">
