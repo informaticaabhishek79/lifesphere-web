@@ -730,6 +730,7 @@ export interface GroupSummary {
   localityId: ID | null;
   localityName?: string | null;
   memberCount: number;
+  postCount?: number;
   createdAt: ISO;
   membership: Membership | null;
 }
@@ -742,7 +743,9 @@ export interface ClubRecommendation {
   slug: string;
   description: string | null;
   category: string | null;
+  visibility?: 'public' | 'private' | 'invite_only';
   memberCount: number;
+  postCount?: number;
   score: number;
   reasons: ClubRecommendationReason[];
 }
