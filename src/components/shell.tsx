@@ -127,8 +127,18 @@ function isActive(pathname: string, href: string) {
 function NavList({ onNavigate, dark, violet, warm, night }: { onNavigate?: () => void; dark?: boolean; violet?: boolean; warm?: boolean; night?: 'navy' | 'plum' | 'sky' | null }) {
   const sections = useNav();
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+  // Keep the current page's item in view when the sidebar list is taller than the screen.
+  useEffect(() => {
+    const el = navRef.current?.querySelector<HTMLElement>('[aria-current="page"]');
+    let box = el?.parentElement ?? null;
+    while (box && !(box.scrollHeight > box.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;
+    if (!el || !box) return;
+    const top = el.getBoundingClientRect().top - box.getBoundingClientRect().top;
+    if (top < 0 || top > box.clientHeight - 60) box.scrollTop += top - box.clientHeight * 0.22;
+  }, [pathname]);
   return (
-    <nav aria-label="Main">
+    <nav ref={navRef} aria-label="Main">
       {sections.map((s, i) => (
         // Titled sections start with a thin divider; untitled ones continue the list above them.
         <div key={i} className={cx(i > 0 && (s.title ? cx('mt-3 border-t pt-3', dark ? 'border-white/12' : 'border-line') : 'mt-1'))}>
@@ -149,7 +159,7 @@ function NavList({ onNavigate, dark, violet, warm, night }: { onNavigate?: () =>
                       dark
                         ? active
                           ? night === 'sky'
-                            ? 'bg-gradient-to-r from-[#1d5fd1] to-[#2a6fe0] text-white shadow-[0_8px_18px_-8px_rgb(42_111_224/0.8)]'
+                            ? 'bg-gradient-to-r from-[#f97316] to-[#fb923c] text-white shadow-[0_8px_18px_-8px_rgb(249_115_22/0.85)]'
                             : night === 'navy'
                             ? 'border border-[#ffc35c]/60 bg-gradient-to-r from-[#f59e0b] to-[#f6b443] text-white shadow-[0_8px_18px_-8px_rgb(246_166_35/0.8)]'
                             : night === 'plum'
