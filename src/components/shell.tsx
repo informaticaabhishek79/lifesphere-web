@@ -454,7 +454,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Trusted contacts is navy with orange accents; its Invite page is plum with coral (dark designs).
   // Community keeps a light page but a deep-navy sidebar with a blue active item and a sunset glow.
   const navySide = pathname.startsWith('/community');
-  const night: 'navy' | 'plum' | null = pathname === '/contacts' || pathname === '/sharing' || pathname === '/check-ins' || pathname === '/help' || pathname === '/civic' || pathname === '/discover' ? 'navy' : pathname.startsWith('/contacts/invite') ? 'plum' : null;
+  const night: 'navy' | 'plum' | null = pathname === '/contacts' || pathname === '/sharing' || pathname === '/check-ins' || pathname === '/help' || pathname === '/civic' || pathname === '/discover' || pathname === '/experiences' ? 'navy' : pathname.startsWith('/contacts/invite') ? 'plum' : null;
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -498,7 +498,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className={cx('sticky top-0 relative hidden h-dvh flex-col overflow-hidden bg-gradient-to-b lg:flex', night === 'navy' ? 'border-e border-[#1d3152] from-[#0b1730] via-[#081327] to-[#060f20]' : night === 'plum' ? 'border-e border-[#45293f] from-[#3a1d34] via-[#2b1527] to-[#22101e]' : navySide ? 'from-[#0b1a3a] via-[#0b1838] to-[#0a1532]' : violet ? 'from-[#3c1a6d] via-[#47217e] to-[#3a1a6b]' : 'from-[#0f5b53] via-[#0d4f47] to-[#0b4a3c]')}>
         {navySide && <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-56 bg-[linear-gradient(to_top,rgb(255_140_60/0.55),rgb(120_70_160/0.25)_40%,transparent_75%)]" />}
         {night === 'navy' && <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_10%_95%,rgb(37_99_235/0.35),transparent_55%)]" />}
-        {(pathname === '/civic' || pathname === '/discover') && (
+        {(pathname === '/civic' || pathname === '/discover' || pathname === '/experiences') && (
           <svg aria-hidden viewBox="0 0 224 160" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-24 h-40 w-full">
             <path d="M0 150C70 140 150 100 224 20L224 60C160 120 80 152 0 160Z" fill="url(#civicSwoosh)" opacity="0.9" />
             <defs>
