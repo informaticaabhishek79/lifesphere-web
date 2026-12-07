@@ -1008,6 +1008,8 @@ export interface CivicIssue {
   updatedAt: ISO;
   suggestedChannels?: OfficialChannel[];
   notice?: string;
+  channelName?: string | null;
+  attachments?: { id: ID; mimeType: string }[];
 }
 
 export interface ModerationDecision {
