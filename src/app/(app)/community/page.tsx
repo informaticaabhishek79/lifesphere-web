@@ -35,14 +35,14 @@ function Inner() {
   return (
     <div>
       {/* Navy banner with the neighbours photo fading in from the right and an orange swoosh */}
-      <section className="relative mb-4 overflow-hidden rounded-[1.4rem] bg-gradient-to-r from-[#0d2a5c] via-[#0f3270] to-[#123a7c] shadow-[0_18px_40px_-22px_rgb(13_42_92/0.8)]">
-        <img src="/images/community-hero.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[62%] object-cover object-[50%_35%]" />
+      <section className="relative mb-3 overflow-hidden rounded-[1.4rem] bg-gradient-to-r from-[#0d2a5c] via-[#0f3270] to-[#123a7c] shadow-[0_18px_40px_-22px_rgb(13_42_92/0.8)]">
+        <img src="/images/community-hero.jpg" alt="" className="absolute inset-y-0 right-0 h-full w-[64%] object-cover object-[60%_30%]" />
         <div aria-hidden className="absolute inset-0 hidden bg-gradient-to-r from-[#0d2a5c] from-[38%] via-[#0d2a5c]/70 via-[48%] to-transparent to-[66%] sm:block" />
         <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#0d2a5c]/95 to-[#0d2a5c]/60 sm:hidden" />
         <svg aria-hidden viewBox="0 0 600 120" preserveAspectRatio="none" className="absolute bottom-0 left-0 h-20 w-[60%]">
           <path d="M120 120C300 118 440 90 600 0L600 18C450 100 320 120 120 120Z" fill="#f59e0b" opacity="0.95" />
         </svg>
-        <div className="relative max-w-[30rem] px-7 py-6">
+        <div className="relative max-w-[30rem] px-7 py-5">
           <div className="flex items-center gap-4">
             <span className="flex size-[3.2rem] shrink-0 items-center justify-center rounded-xl bg-gradient-to-b from-[#ff7a3d] to-[#f05a22] text-white shadow-[0_8px_18px_-8px_rgb(240_90_34/0.9)]">
               <UsersRound className="size-7" strokeWidth={2} />
@@ -53,7 +53,7 @@ function Inner() {
         </div>
       </section>
 
-      <div className="mb-5 flex flex-wrap items-center gap-3 rounded-2xl bg-white/70 p-1.5 shadow-[0_6px_20px_-14px_rgb(13_42_92/0.5)]">
+      <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl bg-white/70 p-1.5 shadow-[0_6px_20px_-14px_rgb(13_42_92/0.5)]">
         <div role="tablist" className="-mx-1.5 flex min-w-0 flex-1 gap-1 overflow-x-auto px-1.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {tabs.map(([v, I, label, n]) => (
             <button
@@ -107,7 +107,7 @@ function Bolds({ text }: { text: string }) {
   return <>{text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i} className="font-bold text-[#0f2147]">{part}</b> : part))}</>;
 }
 
-const panel = 'rounded-[1.3rem] border border-[#eef1f6] bg-white p-5 shadow-[0_14px_34px_-24px_rgb(13_42_92/0.45)]';
+const panel = 'rounded-[1.3rem] border border-[#eef1f6] bg-white p-4 sm:px-5 shadow-[0_14px_34px_-24px_rgb(13_42_92/0.45)]';
 const viewAll = 'inline-flex items-center gap-1 text-[0.88rem] font-semibold text-[#1d2b45] hover:text-[#f05a22]';
 
 function JoinButton({ g, className }: { g: GroupSummary; className?: string }) {
@@ -135,21 +135,21 @@ function GroupCard({ g, compact }: { g: GroupSummary; compact?: boolean }) {
   return (
     <Link href={`/community/groups/${g.id}`} className="group flex flex-col overflow-hidden rounded-2xl border border-[#eef1f6] bg-white shadow-[0_10px_26px_-20px_rgb(13_42_92/0.55)] transition hover:-translate-y-0.5 hover:shadow-[0_16px_30px_-18px_rgb(13_42_92/0.55)]">
       <div className="relative">
-        <img src={groupPhoto(g)} alt="" className={cx('w-full object-cover', compact ? 'h-24' : 'h-36')} />
+        <img src={groupPhoto(g)} alt="" className={cx('w-full object-cover', compact ? 'h-[4.6rem]' : 'h-36')} />
         {!compact && g.visibility !== 'public' && (
           <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-[#0d2a5c]/85 px-2.5 py-1 text-[0.75rem] font-semibold text-white">
             <Lock className="size-3.5" /> {e('groupVisibility', g.visibility)}
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col p-3.5">
+      <div className={cx('flex flex-1 flex-col', compact ? 'p-2.5' : 'p-3.5')}>
         <div className={cx('font-bold leading-snug text-[#0f2147]', compact ? 'line-clamp-2 text-[0.95rem]' : 'line-clamp-1 text-[1.05rem]')}>{g.name}</div>
         {!compact && (g.localityName || g.description) && <div className="mt-0.5 line-clamp-2 text-[0.85rem] text-[#5a6782]">{[g.localityName, g.description].filter(Boolean).join(' · ')}</div>}
-        <div className="mt-1.5 flex items-center gap-1.5 text-[0.85rem] text-[#3a4763]">
+        <div className="mt-1 flex items-center gap-1.5 text-[0.85rem] text-[#3a4763]">
           <Users className="size-4" strokeWidth={1.8} /> {t('households.memberCount', { count: g.memberCount })}
         </div>
-        <div className="mt-auto pt-3">
-          <JoinButton g={g} className="w-full" />
+        <div className={cx('mt-auto', compact ? 'pt-2' : 'pt-3')}>
+          <JoinButton g={g} className={cx('w-full', compact && 'h-8')} />
         </div>
       </div>
     </Link>
@@ -176,9 +176,9 @@ function Feed({ onTab, onCreate }: { onTab: (t: Tab) => void; onCreate: () => vo
   ] as const;
   return (
     <>
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.5fr)]">
-        <div className="space-y-5">
-          <button type="button" onClick={() => onTab('groups')} className="group relative block h-52 w-full overflow-hidden rounded-[1.3rem] text-start shadow-[0_14px_34px_-22px_rgb(13_42_92/0.6)]">
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.5fr)]">
+        <div className="space-y-4">
+          <button type="button" onClick={() => onTab('groups')} className="group relative block h-48 w-full overflow-hidden rounded-[1.3rem] text-start shadow-[0_14px_34px_-22px_rgb(13_42_92/0.6)]">
             <img src="/images/community-empty.jpg" alt="" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
             <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-[#0a1a33]/85 via-[#0a1a33]/10 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 p-4">
@@ -232,12 +232,12 @@ function Feed({ onTab, onCreate }: { onTab: (t: Tab) => void; onCreate: () => vo
           </section>
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           <section className={panel}>
             <h2 className="mb-3 text-[1.15rem] font-bold text-[#0f2147]">{t('community.quickActions')}</h2>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               {actions.map(([I, k, tone, go]) => (
-                <button key={k} type="button" onClick={go} className={cx('flex h-[5.4rem] flex-col items-center justify-center gap-2 rounded-2xl text-[0.95rem] font-medium text-[#1d2b45] transition hover:brightness-[0.97]', tone.split(' ')[0])}>
+                <button key={k} type="button" onClick={go} className={cx('flex h-[4.8rem] flex-col items-center justify-center gap-2 rounded-2xl text-[0.95rem] font-medium text-[#1d2b45] transition hover:brightness-[0.97]', tone.split(' ')[0])}>
                   <I className={cx('size-7', tone.split(' ')[1])} strokeWidth={1.8} />
                   {t(`community.qa.${k}`)}
                 </button>
